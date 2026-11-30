@@ -11,6 +11,7 @@ from pydantic import Field
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import coo_matrix
 
+from .solver_threads import solve_milp
 from .economics import annuity_factor, capacity_npv_coefficients, unit_investments
 from .schemas import (CAPACITY_FIELDS, Candidate, DispatchPoint, DispatchResult, Model,
                       ModelStatistics, ProjectTask, SolverOptions)
@@ -108,7 +109,7 @@ def solve_capacity(request: CapacitySolveRequest) -> CapacitySolution:
         # A feasible integer point at the LP relaxation optimum certifies the
         # original MILP optimum. Only use it after all original rows are checked;
         # otherwise solve the unmodified MILP with the remaining time budget.
-        result = milp(cost,integrality=np.zeros(size,dtype=np.int32),bounds=Bounds(lo,hi),constraints=LinearConstraint(matrix,lbs,ubs),
+        result = solve_milp(milp, cost,integrality=np.zeros(size,dtype=np.int32),bounds=Bounds(lo,hi),constraints=LinearConstraint(matrix,lbs,ubs),
             options={"time_limit":max(0.001,request.options.time_limit_seconds*0.9-(perf_counter()-started)),"presolve":True})
         certified = False
         relaxed_incumbent = None
@@ -127,7 +128,7 @@ def solve_capacity(request: CapacitySolveRequest) -> CapacitySolution:
                 result.mip_dual_bound=float(cost@trial)
         if not certified:
             remaining=max(0.001,request.options.time_limit_seconds-(perf_counter()-started))
-            result = milp(cost,integrality=integrality,bounds=Bounds(lo,hi),constraints=LinearConstraint(matrix,lbs,ubs),
+            result = solve_milp(milp, cost,integrality=integrality,bounds=Bounds(lo,hi),constraints=LinearConstraint(matrix,lbs,ubs),
                 options={"time_limit":remaining,"mip_rel_gap":request.options.mip_rel_gap,"presolve":True})
             if result.status == 1 and result.x is None and relaxed_incumbent is not None:
                 result.x=relaxed_incumbent

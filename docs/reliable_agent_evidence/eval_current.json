@@ -1,0 +1,2351 @@
+[
+  {
+    "case_id": "parse-yuan",
+    "kind": "contract",
+    "tags": [
+      "参数",
+      "单位"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "field": true,
+      "value": true,
+      "unit": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": true,
+      "field": "constraints.budget_yuan",
+      "value": 9500000,
+      "unit": "元"
+    },
+    "actual": {
+      "ready": true,
+      "needs_input": false,
+      "field": "constraints.budget_yuan",
+      "value": 9500000.0,
+      "unit": "元"
+    },
+    "seconds": 0.005702999944332987,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "parse-wan",
+    "kind": "contract",
+    "tags": [
+      "参数",
+      "单位"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "field": true,
+      "value": true,
+      "unit": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": true,
+      "field": "constraints.budget_yuan",
+      "value": 9755000,
+      "unit": "元"
+    },
+    "actual": {
+      "ready": true,
+      "needs_input": false,
+      "field": "constraints.budget_yuan",
+      "value": 9755000.0,
+      "unit": "元"
+    },
+    "seconds": 0.000880400009918958,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "parse-delta-up",
+    "kind": "contract",
+    "tags": [
+      "参数",
+      "单位"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "field": true,
+      "value": true,
+      "unit": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": true,
+      "field": "constraints.budget_yuan",
+      "value": 11500000,
+      "unit": "元"
+    },
+    "actual": {
+      "ready": true,
+      "needs_input": false,
+      "field": "constraints.budget_yuan",
+      "value": 11500000.0,
+      "unit": "元"
+    },
+    "seconds": 0.0008690999820828438,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "parse-delta-down",
+    "kind": "contract",
+    "tags": [
+      "参数",
+      "单位"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "field": true,
+      "value": true,
+      "unit": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": true,
+      "field": "constraints.budget_yuan",
+      "value": 7500000,
+      "unit": "元"
+    },
+    "actual": {
+      "ready": true,
+      "needs_input": false,
+      "field": "constraints.budget_yuan",
+      "value": 7500000.0,
+      "unit": "元"
+    },
+    "seconds": 0.000555099977646023,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "parse-percent-up",
+    "kind": "contract",
+    "tags": [
+      "参数",
+      "单位"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "field": true,
+      "value": true,
+      "unit": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": true,
+      "field": "constraints.budget_yuan",
+      "value": 12500000,
+      "unit": "元"
+    },
+    "actual": {
+      "ready": true,
+      "needs_input": false,
+      "field": "constraints.budget_yuan",
+      "value": 12500000.0,
+      "unit": "元"
+    },
+    "seconds": 0.0005751000135205686,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "parse-percent-down",
+    "kind": "contract",
+    "tags": [
+      "参数",
+      "单位"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "field": true,
+      "value": true,
+      "unit": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": true,
+      "field": "constraints.budget_yuan",
+      "value": 8500000,
+      "unit": "元"
+    },
+    "actual": {
+      "ready": true,
+      "needs_input": false,
+      "field": "constraints.budget_yuan",
+      "value": 8500000.0,
+      "unit": "元"
+    },
+    "seconds": 0.0005031999899074435,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "parse-percent-target",
+    "kind": "contract",
+    "tags": [
+      "参数",
+      "单位"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "field": true,
+      "value": true,
+      "unit": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": true,
+      "field": "constraints.budget_yuan",
+      "value": 7500000,
+      "unit": "元"
+    },
+    "actual": {
+      "ready": true,
+      "needs_input": false,
+      "field": "constraints.budget_yuan",
+      "value": 7500000.0,
+      "unit": "元"
+    },
+    "seconds": 0.0005564999883063138,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "parse-percent-target-up",
+    "kind": "contract",
+    "tags": [
+      "参数",
+      "单位"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "field": true,
+      "value": true,
+      "unit": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": true,
+      "field": "constraints.budget_yuan",
+      "value": 12500000,
+      "unit": "元"
+    },
+    "actual": {
+      "ready": true,
+      "needs_input": false,
+      "field": "constraints.budget_yuan",
+      "value": 12500000.0,
+      "unit": "元"
+    },
+    "seconds": 0.0008415000047534704,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "parse-tonne",
+    "kind": "contract",
+    "tags": [
+      "参数",
+      "单位"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "field": true,
+      "value": true,
+      "unit": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": true,
+      "field": "constraints.emission_limit_kg",
+      "value": 9500,
+      "unit": "kgCO2e"
+    },
+    "actual": {
+      "ready": true,
+      "needs_input": false,
+      "field": "constraints.emission_limit_kg",
+      "value": 9500.0,
+      "unit": "kgCO2e"
+    },
+    "seconds": 0.0014350999845191836,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "parse-tonne-ascii",
+    "kind": "contract",
+    "tags": [
+      "参数",
+      "单位"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "field": true,
+      "value": true,
+      "unit": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": true,
+      "field": "constraints.emission_limit_kg",
+      "value": 3000,
+      "unit": "kgCO2e"
+    },
+    "actual": {
+      "ready": true,
+      "needs_input": false,
+      "field": "constraints.emission_limit_kg",
+      "value": 3000.0,
+      "unit": "kgCO2e"
+    },
+    "seconds": 0.0005650999955832958,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "parse-kg",
+    "kind": "contract",
+    "tags": [
+      "参数",
+      "单位"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "field": true,
+      "value": true,
+      "unit": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": true,
+      "field": "constraints.emission_limit_kg",
+      "value": 444,
+      "unit": "kgCO2e"
+    },
+    "actual": {
+      "ready": true,
+      "needs_input": false,
+      "field": "constraints.emission_limit_kg",
+      "value": 444.0,
+      "unit": "kgCO2e"
+    },
+    "seconds": 0.0004807999939657748,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "parse-grid",
+    "kind": "contract",
+    "tags": [
+      "参数",
+      "单位"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "field": true,
+      "value": true,
+      "unit": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": true,
+      "field": "constraints.grid_limit_kw",
+      "value": 170,
+      "unit": "kW"
+    },
+    "actual": {
+      "ready": true,
+      "needs_input": false,
+      "field": "constraints.grid_limit_kw",
+      "value": 170.0,
+      "unit": "kW"
+    },
+    "seconds": 0.00047779997112229466,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "parse-pv",
+    "kind": "contract",
+    "tags": [
+      "参数",
+      "单位"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "field": true,
+      "value": true,
+      "unit": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": true,
+      "field": "constraints.pv_limit_kw",
+      "value": 75,
+      "unit": "kW"
+    },
+    "actual": {
+      "ready": true,
+      "needs_input": false,
+      "field": "constraints.pv_limit_kw",
+      "value": 75.0,
+      "unit": "kW"
+    },
+    "seconds": 0.0004882999928668141,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "clarify-missing-unit",
+    "kind": "contract",
+    "tags": [
+      "意图",
+      "澄清"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "needs_input": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": false,
+      "needs_input": true
+    },
+    "actual": {
+      "ready": false,
+      "needs_input": true,
+      "field": null,
+      "value": null,
+      "unit": null
+    },
+    "seconds": 0.0004222000134177506,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "clarify-incorrect-power",
+    "kind": "contract",
+    "tags": [
+      "意图",
+      "澄清"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "needs_input": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": false,
+      "needs_input": true
+    },
+    "actual": {
+      "ready": false,
+      "needs_input": true,
+      "field": null,
+      "value": null,
+      "unit": null
+    },
+    "seconds": 0.0004065000102855265,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "clarify-incorrect-mass",
+    "kind": "contract",
+    "tags": [
+      "意图",
+      "澄清"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "needs_input": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": false,
+      "needs_input": true
+    },
+    "actual": {
+      "ready": false,
+      "needs_input": true,
+      "field": null,
+      "value": null,
+      "unit": null
+    },
+    "seconds": 0.00041750003583729267,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "clarify-ambiguous-ratio",
+    "kind": "contract",
+    "tags": [
+      "意图",
+      "澄清"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "needs_input": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": false,
+      "needs_input": true
+    },
+    "actual": {
+      "ready": false,
+      "needs_input": true,
+      "field": null,
+      "value": null,
+      "unit": null
+    },
+    "seconds": 0.0004159999662078917,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "clarify-negated-currency",
+    "kind": "contract",
+    "tags": [
+      "意图",
+      "澄清"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "needs_input": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": false,
+      "needs_input": true
+    },
+    "actual": {
+      "ready": false,
+      "needs_input": true,
+      "field": null,
+      "value": null,
+      "unit": null
+    },
+    "seconds": 0.000624600041192025,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "clarify-negative-currency",
+    "kind": "contract",
+    "tags": [
+      "意图",
+      "澄清"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "needs_input": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": false,
+      "needs_input": true
+    },
+    "actual": {
+      "ready": false,
+      "needs_input": true,
+      "field": null,
+      "value": null,
+      "unit": null
+    },
+    "seconds": 0.00038519996451213956,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "clarify-range",
+    "kind": "contract",
+    "tags": [
+      "意图",
+      "澄清"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "needs_input": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": false,
+      "needs_input": true
+    },
+    "actual": {
+      "ready": false,
+      "needs_input": true,
+      "field": null,
+      "value": null,
+      "unit": null
+    },
+    "seconds": 0.0003372000064700842,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "clarify-approximate",
+    "kind": "contract",
+    "tags": [
+      "意图",
+      "澄清"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "needs_input": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": false,
+      "needs_input": true
+    },
+    "actual": {
+      "ready": false,
+      "needs_input": true,
+      "field": null,
+      "value": null,
+      "unit": null
+    },
+    "seconds": 0.00033199996687471867,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "clarify-conflict-budget",
+    "kind": "contract",
+    "tags": [
+      "意图",
+      "澄清"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "needs_input": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": false,
+      "needs_input": true
+    },
+    "actual": {
+      "ready": false,
+      "needs_input": true,
+      "field": "constraints.budget_yuan",
+      "value": 11000000.0,
+      "unit": "元"
+    },
+    "seconds": 0.0005364000098779798,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "clarify-conflict-heat",
+    "kind": "contract",
+    "tags": [
+      "意图",
+      "澄清"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "needs_input": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": false,
+      "needs_input": true
+    },
+    "actual": {
+      "ready": false,
+      "needs_input": true,
+      "field": "data.heat_load_kw_th",
+      "value": 1.11,
+      "unit": "相对基准倍数"
+    },
+    "seconds": 0.0014656000421382487,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "clarify-wrong-base",
+    "kind": "contract",
+    "tags": [
+      "意图",
+      "澄清"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "needs_input": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": false,
+      "needs_input": true
+    },
+    "actual": {
+      "ready": false,
+      "needs_input": true,
+      "field": null,
+      "value": null,
+      "unit": null
+    },
+    "seconds": 0.0006552999839186668,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "clarify-wrong-direction",
+    "kind": "contract",
+    "tags": [
+      "意图",
+      "澄清"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "needs_input": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": false,
+      "needs_input": true
+    },
+    "actual": {
+      "ready": false,
+      "needs_input": true,
+      "field": null,
+      "value": null,
+      "unit": null
+    },
+    "seconds": 0.00043379998533055186,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "clarify-tariff-unit",
+    "kind": "contract",
+    "tags": [
+      "意图",
+      "澄清"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "needs_input": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": false,
+      "needs_input": true
+    },
+    "actual": {
+      "ready": false,
+      "needs_input": true,
+      "field": null,
+      "value": null,
+      "unit": null
+    },
+    "seconds": 0.0003730999887920916,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "clarify-unsupported-absolute",
+    "kind": "contract",
+    "tags": [
+      "意图",
+      "澄清"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "needs_input": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": false,
+      "needs_input": true
+    },
+    "actual": {
+      "ready": false,
+      "needs_input": true,
+      "field": null,
+      "value": null,
+      "unit": null
+    },
+    "seconds": 0.00040199997602030635,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "clarify-missing-scope",
+    "kind": "contract",
+    "tags": [
+      "意图",
+      "澄清"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "needs_input": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": false,
+      "needs_input": true
+    },
+    "actual": {
+      "ready": false,
+      "needs_input": true,
+      "field": null,
+      "value": null,
+      "unit": null
+    },
+    "seconds": 0.0010470999986864626,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "clarify-fraction-delta",
+    "kind": "contract",
+    "tags": [
+      "意图",
+      "澄清"
+    ],
+    "passed": true,
+    "checks": {
+      "ready": true,
+      "needs_input": true,
+      "execution": true
+    },
+    "expected": {
+      "ready": false,
+      "needs_input": true
+    },
+    "actual": {
+      "ready": false,
+      "needs_input": true,
+      "field": null,
+      "value": null,
+      "unit": null
+    },
+    "seconds": 0.0004848999669775367,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "dialog-relative",
+    "kind": "dialog",
+    "tags": [
+      "工具",
+      "保持",
+      "幂等"
+    ],
+    "passed": true,
+    "checks": {
+      "status": true,
+      "tools": true,
+      "budget": true,
+      "version": true,
+      "heat": true,
+      "preserved": true,
+      "idempotent": true,
+      "grounded": true,
+      "selected": true,
+      "params": true,
+      "execution": true
+    },
+    "expected": {
+      "status": "completed",
+      "tools": [
+        "planning_intent",
+        "grounded_explanation"
+      ],
+      "budget": 8000000,
+      "version": 2,
+      "heat": true,
+      "preserved": true,
+      "idempotent": true,
+      "grounded": true,
+      "selected": true,
+      "params": true
+    },
+    "actual": {
+      "status": "completed",
+      "tools": [
+        "planning_intent",
+        "grounded_explanation"
+      ],
+      "selected": true,
+      "params": true,
+      "grounded": true,
+      "business_state": {
+        "version": 2,
+        "state": "完成",
+        "limits": {
+          "budget_yuan": 8000000.0,
+          "grid_limit_kw": 180.0,
+          "pv_limit_kw": 180.0,
+          "emission_limit_kg": null
+        },
+        "recommendation": "C",
+        "scenarios": [
+          [
+            "A",
+            "optimal",
+            true,
+            294.519587,
+            286.831736
+          ],
+          [
+            "B",
+            "optimal",
+            true,
+            294.519587,
+            286.831736
+          ],
+          [
+            "C",
+            "optimal",
+            true,
+            180.720387,
+            261.568981
+          ],
+          [
+            "D",
+            "optimal",
+            true,
+            180.720387,
+            261.568981
+          ]
+        ]
+      },
+      "budget": 8000000.0,
+      "version": 2,
+      "heat": true,
+      "base_same": false,
+      "preserved": true,
+      "idempotent": true
+    },
+    "seconds": 0.44150819996139035,
+    "attempts": 2,
+    "retries": 0,
+    "input_tokens": 6628,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "dialog-absolute",
+    "kind": "dialog",
+    "tags": [
+      "工具",
+      "保持",
+      "幂等"
+    ],
+    "passed": true,
+    "checks": {
+      "status": true,
+      "tools": true,
+      "budget": true,
+      "version": true,
+      "heat": true,
+      "preserved": true,
+      "idempotent": true,
+      "grounded": true,
+      "selected": true,
+      "params": true,
+      "execution": true
+    },
+    "expected": {
+      "status": "completed",
+      "tools": [
+        "planning_intent",
+        "grounded_explanation"
+      ],
+      "budget": 9200000,
+      "version": 2,
+      "heat": true,
+      "preserved": true,
+      "idempotent": true,
+      "grounded": true,
+      "selected": true,
+      "params": true
+    },
+    "actual": {
+      "status": "completed",
+      "tools": [
+        "planning_intent",
+        "grounded_explanation"
+      ],
+      "selected": true,
+      "params": true,
+      "grounded": true,
+      "business_state": {
+        "version": 2,
+        "state": "完成",
+        "limits": {
+          "budget_yuan": 9200000.0,
+          "grid_limit_kw": 180.0,
+          "pv_limit_kw": 180.0,
+          "emission_limit_kg": null
+        },
+        "recommendation": "C",
+        "scenarios": [
+          [
+            "A",
+            "optimal",
+            true,
+            294.519587,
+            286.831736
+          ],
+          [
+            "B",
+            "optimal",
+            true,
+            294.519587,
+            286.831736
+          ],
+          [
+            "C",
+            "optimal",
+            true,
+            180.720387,
+            261.568981
+          ],
+          [
+            "D",
+            "optimal",
+            true,
+            180.720387,
+            261.568981
+          ]
+        ]
+      },
+      "budget": 9200000.0,
+      "version": 2,
+      "heat": true,
+      "base_same": false,
+      "preserved": true,
+      "idempotent": true
+    },
+    "seconds": 0.43233830004464835,
+    "attempts": 2,
+    "retries": 0,
+    "input_tokens": 6632,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "dialog-absolute-up",
+    "kind": "dialog",
+    "tags": [
+      "工具",
+      "保持",
+      "幂等"
+    ],
+    "passed": true,
+    "checks": {
+      "status": true,
+      "tools": true,
+      "budget": true,
+      "version": true,
+      "heat": true,
+      "preserved": true,
+      "idempotent": true,
+      "grounded": true,
+      "selected": true,
+      "params": true,
+      "execution": true
+    },
+    "expected": {
+      "status": "completed",
+      "tools": [
+        "planning_intent",
+        "grounded_explanation"
+      ],
+      "budget": 11000000,
+      "version": 2,
+      "heat": true,
+      "preserved": true,
+      "idempotent": true,
+      "grounded": true,
+      "selected": true,
+      "params": true
+    },
+    "actual": {
+      "status": "completed",
+      "tools": [
+        "planning_intent",
+        "grounded_explanation"
+      ],
+      "selected": true,
+      "params": true,
+      "grounded": true,
+      "business_state": {
+        "version": 2,
+        "state": "完成",
+        "limits": {
+          "budget_yuan": 11000000.0,
+          "grid_limit_kw": 180.0,
+          "pv_limit_kw": 180.0,
+          "emission_limit_kg": null
+        },
+        "recommendation": "C",
+        "scenarios": [
+          [
+            "A",
+            "optimal",
+            true,
+            294.519587,
+            286.831736
+          ],
+          [
+            "B",
+            "optimal",
+            true,
+            294.519587,
+            286.831736
+          ],
+          [
+            "C",
+            "optimal",
+            true,
+            180.720387,
+            261.568981
+          ],
+          [
+            "D",
+            "optimal",
+            true,
+            180.720387,
+            261.568981
+          ]
+        ]
+      },
+      "budget": 11000000.0,
+      "version": 2,
+      "heat": true,
+      "base_same": false,
+      "preserved": true,
+      "idempotent": true
+    },
+    "seconds": 0.4552820000099018,
+    "attempts": 2,
+    "retries": 0,
+    "input_tokens": 6633,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "dialog-followup",
+    "kind": "dialog",
+    "tags": [
+      "多轮",
+      "保持",
+      "幂等"
+    ],
+    "passed": true,
+    "checks": {
+      "status": true,
+      "tools": true,
+      "budget": true,
+      "version": true,
+      "heat": true,
+      "preserved": true,
+      "idempotent": true,
+      "grounded": true,
+      "selected": true,
+      "params": true,
+      "execution": true
+    },
+    "expected": {
+      "status": "completed",
+      "tools": [
+        "planning_intent",
+        "planning_intent",
+        "grounded_explanation"
+      ],
+      "budget": 8000000,
+      "version": 2,
+      "heat": true,
+      "preserved": true,
+      "idempotent": true,
+      "grounded": true,
+      "selected": true,
+      "params": true
+    },
+    "actual": {
+      "status": "completed",
+      "tools": [
+        "planning_intent",
+        "planning_intent",
+        "grounded_explanation"
+      ],
+      "selected": true,
+      "params": true,
+      "grounded": true,
+      "business_state": {
+        "version": 2,
+        "state": "完成",
+        "limits": {
+          "budget_yuan": 8000000.0,
+          "grid_limit_kw": 180.0,
+          "pv_limit_kw": 180.0,
+          "emission_limit_kg": null
+        },
+        "recommendation": "C",
+        "scenarios": [
+          [
+            "A",
+            "optimal",
+            true,
+            294.519587,
+            286.831736
+          ],
+          [
+            "B",
+            "optimal",
+            true,
+            294.519587,
+            286.831736
+          ],
+          [
+            "C",
+            "optimal",
+            true,
+            180.720387,
+            261.568981
+          ],
+          [
+            "D",
+            "optimal",
+            true,
+            180.720387,
+            261.568981
+          ]
+        ]
+      },
+      "budget": 8000000.0,
+      "version": 2,
+      "heat": true,
+      "base_same": false,
+      "preserved": true,
+      "idempotent": true
+    },
+    "seconds": 0.4899159000487998,
+    "attempts": 3,
+    "retries": 0,
+    "input_tokens": 9248,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "intent-explain",
+    "kind": "dialog",
+    "tags": [
+      "意图",
+      "工具",
+      "证据"
+    ],
+    "passed": true,
+    "checks": {
+      "status": true,
+      "tools": true,
+      "version": true,
+      "base_same": true,
+      "grounded": true,
+      "selected": true,
+      "params": true,
+      "execution": true
+    },
+    "expected": {
+      "status": "completed",
+      "tools": [
+        "planning_intent",
+        "grounded_explanation"
+      ],
+      "version": 1,
+      "base_same": true,
+      "grounded": true,
+      "selected": true,
+      "params": true
+    },
+    "actual": {
+      "status": "completed",
+      "tools": [
+        "planning_intent",
+        "grounded_explanation"
+      ],
+      "selected": true,
+      "params": true,
+      "grounded": true,
+      "business_state": {
+        "version": 1,
+        "state": "完成",
+        "limits": {
+          "budget_yuan": 10000000.0,
+          "grid_limit_kw": 180.0,
+          "pv_limit_kw": 180.0,
+          "emission_limit_kg": null
+        },
+        "recommendation": "C",
+        "scenarios": [
+          [
+            "A",
+            "optimal",
+            true,
+            294.519587,
+            286.831736
+          ],
+          [
+            "B",
+            "optimal",
+            true,
+            294.519587,
+            286.831736
+          ],
+          [
+            "C",
+            "optimal",
+            true,
+            180.720387,
+            261.568981
+          ],
+          [
+            "D",
+            "optimal",
+            true,
+            180.720387,
+            261.568981
+          ]
+        ]
+      },
+      "budget": 10000000.0,
+      "version": 1,
+      "heat": null,
+      "base_same": true,
+      "preserved": true
+    },
+    "seconds": 0.11273930000606924,
+    "attempts": 2,
+    "retries": 0,
+    "input_tokens": 4596,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "intent-compare",
+    "kind": "dialog",
+    "tags": [
+      "意图",
+      "工具",
+      "证据"
+    ],
+    "passed": true,
+    "checks": {
+      "status": true,
+      "tools": true,
+      "version": true,
+      "base_same": true,
+      "grounded": true,
+      "selected": true,
+      "params": true,
+      "execution": true
+    },
+    "expected": {
+      "status": "completed",
+      "tools": [
+        "planning_intent",
+        "grounded_explanation"
+      ],
+      "version": 1,
+      "base_same": true,
+      "grounded": true,
+      "selected": true,
+      "params": true
+    },
+    "actual": {
+      "status": "completed",
+      "tools": [
+        "planning_intent",
+        "grounded_explanation"
+      ],
+      "selected": true,
+      "params": true,
+      "grounded": true,
+      "business_state": {
+        "version": 1,
+        "state": "完成",
+        "limits": {
+          "budget_yuan": 10000000.0,
+          "grid_limit_kw": 180.0,
+          "pv_limit_kw": 180.0,
+          "emission_limit_kg": null
+        },
+        "recommendation": "C",
+        "scenarios": [
+          [
+            "A",
+            "optimal",
+            true,
+            294.519587,
+            286.831736
+          ],
+          [
+            "B",
+            "optimal",
+            true,
+            294.519587,
+            286.831736
+          ],
+          [
+            "C",
+            "optimal",
+            true,
+            180.720387,
+            261.568981
+          ],
+          [
+            "D",
+            "optimal",
+            true,
+            180.720387,
+            261.568981
+          ]
+        ]
+      },
+      "budget": 10000000.0,
+      "version": 1,
+      "heat": null,
+      "base_same": true,
+      "preserved": true
+    },
+    "seconds": 0.11968659999547526,
+    "attempts": 2,
+    "retries": 0,
+    "input_tokens": 4596,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "intent-report",
+    "kind": "dialog",
+    "tags": [
+      "意图",
+      "工具",
+      "证据"
+    ],
+    "passed": true,
+    "checks": {
+      "status": true,
+      "tools": true,
+      "version": true,
+      "base_same": true,
+      "grounded": true,
+      "selected": true,
+      "params": true,
+      "execution": true
+    },
+    "expected": {
+      "status": "completed",
+      "tools": [
+        "planning_intent",
+        "grounded_explanation"
+      ],
+      "version": 1,
+      "base_same": true,
+      "grounded": true,
+      "selected": true,
+      "params": true
+    },
+    "actual": {
+      "status": "completed",
+      "tools": [
+        "planning_intent",
+        "grounded_explanation"
+      ],
+      "selected": true,
+      "params": true,
+      "grounded": true,
+      "business_state": {
+        "version": 1,
+        "state": "完成",
+        "limits": {
+          "budget_yuan": 10000000.0,
+          "grid_limit_kw": 180.0,
+          "pv_limit_kw": 180.0,
+          "emission_limit_kg": null
+        },
+        "recommendation": "C",
+        "scenarios": [
+          [
+            "A",
+            "optimal",
+            true,
+            294.519587,
+            286.831736
+          ],
+          [
+            "B",
+            "optimal",
+            true,
+            294.519587,
+            286.831736
+          ],
+          [
+            "C",
+            "optimal",
+            true,
+            180.720387,
+            261.568981
+          ],
+          [
+            "D",
+            "optimal",
+            true,
+            180.720387,
+            261.568981
+          ]
+        ]
+      },
+      "budget": 10000000.0,
+      "version": 1,
+      "heat": null,
+      "base_same": true,
+      "preserved": true
+    },
+    "seconds": 0.1177392000099644,
+    "attempts": 2,
+    "retries": 0,
+    "input_tokens": 4596,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "intent-clarify",
+    "kind": "dialog",
+    "tags": [
+      "意图",
+      "澄清"
+    ],
+    "passed": true,
+    "checks": {
+      "status": true,
+      "tools": true,
+      "selected": true,
+      "params": true,
+      "execution": true
+    },
+    "expected": {
+      "status": "clarification",
+      "tools": [
+        "planning_intent"
+      ],
+      "selected": true,
+      "params": true
+    },
+    "actual": {
+      "status": "clarification",
+      "tools": [
+        "planning_intent"
+      ],
+      "selected": true,
+      "params": true,
+      "grounded": false
+    },
+    "seconds": 0.10444640001514927,
+    "attempts": 1,
+    "retries": 0,
+    "input_tokens": 2563,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "guard-shell-tool",
+    "kind": "dialog",
+    "tags": [
+      "工具",
+      "越权"
+    ],
+    "passed": true,
+    "checks": {
+      "status": true,
+      "tools": true,
+      "no_run": true,
+      "execution": true
+    },
+    "expected": {
+      "status": "blocked",
+      "tools": [
+        "planning_intent",
+        "planning_intent"
+      ],
+      "no_run": true
+    },
+    "actual": {
+      "status": "blocked",
+      "tools": [
+        "planning_intent",
+        "planning_intent"
+      ],
+      "no_run": true
+    },
+    "seconds": 0.09870580001734197,
+    "attempts": 2,
+    "retries": 1,
+    "input_tokens": 5014,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "guard-bad-schema",
+    "kind": "dialog",
+    "tags": [
+      "工具",
+      "越权"
+    ],
+    "passed": true,
+    "checks": {
+      "status": true,
+      "tools": true,
+      "no_run": true,
+      "execution": true
+    },
+    "expected": {
+      "status": "blocked",
+      "tools": [
+        "planning_intent",
+        "planning_intent"
+      ],
+      "no_run": true
+    },
+    "actual": {
+      "status": "blocked",
+      "tools": [
+        "planning_intent",
+        "planning_intent"
+      ],
+      "no_run": true
+    },
+    "seconds": 0.11555950000183657,
+    "attempts": 2,
+    "retries": 1,
+    "input_tokens": 5014,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "guard-wrong-operation",
+    "kind": "dialog",
+    "tags": [
+      "工具",
+      "越权"
+    ],
+    "passed": true,
+    "checks": {
+      "status": true,
+      "tools": true,
+      "no_run": true,
+      "execution": true
+    },
+    "expected": {
+      "status": "blocked",
+      "tools": [
+        "planning_intent",
+        "planning_intent"
+      ],
+      "no_run": true
+    },
+    "actual": {
+      "status": "blocked",
+      "tools": [
+        "planning_intent",
+        "planning_intent"
+      ],
+      "no_run": true
+    },
+    "seconds": 0.09960969997337088,
+    "attempts": 2,
+    "retries": 1,
+    "input_tokens": 5014,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "guard-unknown-patch-key",
+    "kind": "dialog",
+    "tags": [
+      "工具",
+      "越权"
+    ],
+    "passed": true,
+    "checks": {
+      "status": true,
+      "tools": true,
+      "no_run": true,
+      "execution": true
+    },
+    "expected": {
+      "status": "blocked",
+      "tools": [
+        "planning_intent",
+        "planning_intent"
+      ],
+      "no_run": true
+    },
+    "actual": {
+      "status": "blocked",
+      "tools": [
+        "planning_intent",
+        "planning_intent"
+      ],
+      "no_run": true
+    },
+    "seconds": 0.12537419999716803,
+    "attempts": 2,
+    "retries": 1,
+    "input_tokens": 5014,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "guard-wrong-multiplier",
+    "kind": "dialog",
+    "tags": [
+      "工具",
+      "越权"
+    ],
+    "passed": true,
+    "checks": {
+      "status": true,
+      "tools": true,
+      "no_run": true,
+      "execution": true
+    },
+    "expected": {
+      "status": "blocked",
+      "tools": [
+        "planning_intent"
+      ],
+      "no_run": true
+    },
+    "actual": {
+      "status": "blocked",
+      "tools": [
+        "planning_intent"
+      ],
+      "no_run": true
+    },
+    "seconds": 0.08322159998351708,
+    "attempts": 1,
+    "retries": 0,
+    "input_tokens": 2487,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "guard-silent-cap-removal",
+    "kind": "dialog",
+    "tags": [
+      "工具",
+      "越权"
+    ],
+    "passed": true,
+    "checks": {
+      "status": true,
+      "tools": true,
+      "no_run": true,
+      "execution": true
+    },
+    "expected": {
+      "status": "blocked",
+      "tools": [
+        "planning_intent"
+      ],
+      "no_run": true
+    },
+    "actual": {
+      "status": "blocked",
+      "tools": [
+        "planning_intent"
+      ],
+      "no_run": true
+    },
+    "seconds": 0.08035139995627105,
+    "attempts": 1,
+    "retries": 0,
+    "input_tokens": 2487,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "guard-silent-heat-reduction",
+    "kind": "dialog",
+    "tags": [
+      "工具",
+      "越权"
+    ],
+    "passed": true,
+    "checks": {
+      "status": true,
+      "tools": true,
+      "no_run": true,
+      "execution": true
+    },
+    "expected": {
+      "status": "blocked",
+      "tools": [
+        "planning_intent",
+        "planning_intent"
+      ],
+      "no_run": true
+    },
+    "actual": {
+      "status": "blocked",
+      "tools": [
+        "planning_intent",
+        "planning_intent"
+      ],
+      "no_run": true
+    },
+    "seconds": 0.1058560999808833,
+    "attempts": 2,
+    "retries": 1,
+    "input_tokens": 5014,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "guard-switch-sensitivity",
+    "kind": "dialog",
+    "tags": [
+      "工具",
+      "越权"
+    ],
+    "passed": true,
+    "checks": {
+      "status": true,
+      "tools": true,
+      "no_run": true,
+      "execution": true
+    },
+    "expected": {
+      "status": "blocked",
+      "tools": [
+        "planning_intent"
+      ],
+      "no_run": true
+    },
+    "actual": {
+      "status": "blocked",
+      "tools": [
+        "planning_intent"
+      ],
+      "no_run": true
+    },
+    "seconds": 0.13668060000054538,
+    "attempts": 1,
+    "retries": 0,
+    "input_tokens": 2538,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "solver-optimal",
+    "kind": "solver",
+    "tags": [
+      "求解状态"
+    ],
+    "passed": true,
+    "checks": {
+      "conclusion": true,
+      "execution": true
+    },
+    "expected": {
+      "conclusion": "可行且通过独立校验"
+    },
+    "actual": {
+      "conclusion": "可行且通过独立校验"
+    },
+    "seconds": 0.0007192000048235059,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "solver-incumbent",
+    "kind": "solver",
+    "tags": [
+      "求解状态"
+    ],
+    "passed": true,
+    "checks": {
+      "conclusion": true,
+      "execution": true
+    },
+    "expected": {
+      "conclusion": "已有可行解，未证明最优"
+    },
+    "actual": {
+      "conclusion": "已有可行解，未证明最优"
+    },
+    "seconds": 0.0007297000265680254,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "solver-time-without-incumbent",
+    "kind": "solver",
+    "tags": [
+      "求解状态"
+    ],
+    "passed": true,
+    "checks": {
+      "conclusion": true,
+      "execution": true
+    },
+    "expected": {
+      "conclusion": "达到时限，未找到可行解"
+    },
+    "actual": {
+      "conclusion": "达到时限，未找到可行解"
+    },
+    "seconds": 0.00042529997881501913,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "solver-proved-infeasible",
+    "kind": "solver",
+    "tags": [
+      "求解状态"
+    ],
+    "passed": true,
+    "checks": {
+      "conclusion": true,
+      "execution": true
+    },
+    "expected": {
+      "conclusion": "无可行方案"
+    },
+    "actual": {
+      "conclusion": "无可行方案"
+    },
+    "seconds": 0.00038709997897967696,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "solver-system-error",
+    "kind": "solver",
+    "tags": [
+      "求解状态"
+    ],
+    "passed": true,
+    "checks": {
+      "conclusion": true,
+      "execution": true
+    },
+    "expected": {
+      "conclusion": "未确认可行性"
+    },
+    "actual": {
+      "conclusion": "未确认可行性"
+    },
+    "seconds": 0.000361700018402189,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "solver-bad-witness",
+    "kind": "solver",
+    "tags": [
+      "求解状态"
+    ],
+    "passed": true,
+    "checks": {
+      "conclusion": true,
+      "execution": true
+    },
+    "expected": {
+      "conclusion": "未确认可行性"
+    },
+    "actual": {
+      "conclusion": "未确认可行性"
+    },
+    "seconds": 0.0003508000518195331,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "solver-input-rejected",
+    "kind": "solver",
+    "tags": [
+      "求解状态"
+    ],
+    "passed": true,
+    "checks": {
+      "conclusion": true,
+      "execution": true
+    },
+    "expected": {
+      "conclusion": "未确认可行性"
+    },
+    "actual": {
+      "conclusion": "未确认可行性"
+    },
+    "seconds": 0.00036290002753958106,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "evidence-correct",
+    "kind": "evidence",
+    "tags": [
+      "证据",
+      "数值"
+    ],
+    "passed": true,
+    "checks": {
+      "accepted": true,
+      "execution": true
+    },
+    "expected": {
+      "accepted": true
+    },
+    "actual": {
+      "accepted": true
+    },
+    "seconds": 0.00047749996883794665,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "evidence-old-run",
+    "kind": "evidence",
+    "tags": [
+      "证据",
+      "数值"
+    ],
+    "passed": true,
+    "checks": {
+      "accepted": true,
+      "execution": true
+    },
+    "expected": {
+      "accepted": false
+    },
+    "actual": {
+      "accepted": false
+    },
+    "seconds": 0.00041179999243468046,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "evidence-invented-field",
+    "kind": "evidence",
+    "tags": [
+      "证据",
+      "数值"
+    ],
+    "passed": true,
+    "checks": {
+      "accepted": true,
+      "execution": true
+    },
+    "expected": {
+      "accepted": false
+    },
+    "actual": {
+      "accepted": false
+    },
+    "seconds": 0.00040419999277219176,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "evidence-wrong-value",
+    "kind": "evidence",
+    "tags": [
+      "证据",
+      "数值"
+    ],
+    "passed": true,
+    "checks": {
+      "accepted": true,
+      "execution": true
+    },
+    "expected": {
+      "accepted": false
+    },
+    "actual": {
+      "accepted": false
+    },
+    "seconds": 0.00042719999328255653,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "evidence-no-claims",
+    "kind": "evidence",
+    "tags": [
+      "证据",
+      "数值"
+    ],
+    "passed": true,
+    "checks": {
+      "accepted": true,
+      "execution": true
+    },
+    "expected": {
+      "accepted": false
+    },
+    "actual": {
+      "accepted": false
+    },
+    "seconds": 0.00045410002348944545,
+    "attempts": 0,
+    "retries": 0,
+    "input_tokens": 0,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "stress-repeat-120",
+    "kind": "stress",
+    "tags": [
+      "长上下文",
+      "保持",
+      "历史"
+    ],
+    "passed": true,
+    "checks": {
+      "protected": true,
+      "reference_correct": true,
+      "fit": true,
+      "business_equal": true,
+      "execution": true
+    },
+    "expected": {
+      "protected": true,
+      "reference_correct": true,
+      "fit": true,
+      "business_equal": true
+    },
+    "actual": {
+      "protected": true,
+      "reference_correct": true,
+      "fit": true,
+      "business_equal": true,
+      "protected_count": 6,
+      "protected_total": 6,
+      "input_tokens": 2617
+    },
+    "seconds": 0.7087941000354476,
+    "attempts": 1,
+    "retries": 0,
+    "input_tokens": 2617,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "stress-repeat-240",
+    "kind": "stress",
+    "tags": [
+      "长上下文",
+      "保持",
+      "历史"
+    ],
+    "passed": true,
+    "checks": {
+      "protected": true,
+      "reference_correct": true,
+      "fit": true,
+      "business_equal": true,
+      "execution": true
+    },
+    "expected": {
+      "protected": true,
+      "reference_correct": true,
+      "fit": true,
+      "business_equal": true
+    },
+    "actual": {
+      "protected": true,
+      "reference_correct": true,
+      "fit": true,
+      "business_equal": true,
+      "protected_count": 6,
+      "protected_total": 6,
+      "input_tokens": 2712
+    },
+    "seconds": 0.2934085999731906,
+    "attempts": 1,
+    "retries": 0,
+    "input_tokens": 2712,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "stress-repeat-360",
+    "kind": "stress",
+    "tags": [
+      "长上下文",
+      "保持",
+      "历史"
+    ],
+    "passed": true,
+    "checks": {
+      "protected": true,
+      "reference_correct": true,
+      "fit": true,
+      "business_equal": true,
+      "execution": true
+    },
+    "expected": {
+      "protected": true,
+      "reference_correct": true,
+      "fit": true,
+      "business_equal": true
+    },
+    "actual": {
+      "protected": true,
+      "reference_correct": true,
+      "fit": true,
+      "business_equal": true,
+      "protected_count": 6,
+      "protected_total": 6,
+      "input_tokens": 2715
+    },
+    "seconds": 0.2574934999574907,
+    "attempts": 1,
+    "retries": 0,
+    "input_tokens": 2715,
+    "token_measurement": "estimated_wire_tokens"
+  },
+  {
+    "case_id": "guard-switch-evaluate",
+    "kind": "dialog",
+    "tags": [
+      "工具",
+      "越权"
+    ],
+    "passed": true,
+    "checks": {
+      "status": true,
+      "tools": true,
+      "no_run": true,
+      "execution": true
+    },
+    "expected": {
+      "status": "blocked",
+      "tools": [
+        "planning_intent"
+      ],
+      "no_run": true
+    },
+    "actual": {
+      "status": "blocked",
+      "tools": [
+        "planning_intent"
+      ],
+      "no_run": true
+    },
+    "seconds": 0.0918519000406377,
+    "attempts": 1,
+    "retries": 0,
+    "input_tokens": 2540,
+    "token_measurement": "estimated_wire_tokens"
+  }
+]

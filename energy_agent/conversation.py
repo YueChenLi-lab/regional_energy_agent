@@ -9,9 +9,12 @@ from typing import Literal
 from pydantic import Field
 
 from .agent import EnergyAgent, Tool, revise_task
+from .context import evidence_for_run, run_reference
 from .frontier import SensitivityRequest, StudyResult, sensitivity_analysis
 from .llm import LLMError, RuleClient, _preserve_unsupported
 from .schemas import Model, RunResult, TaskPatch
+from .tracing import span, trace_root
+from .storage import local_directory
 from .modifications import (ModificationContract, MissingField, compile_contract, validate_proposal, assert_preserved)
 
 
@@ -29,7 +32,8 @@ class FactClaim(Model):
 
 class GroundedExplanation(Model):
     run_id: str
-    conclusion: Literal['可行且通过独立校验','无可行方案','待补信息或执行失败']
+    conclusion: Literal['可行且通过独立校验','已有可行解，未证明最优','无可行方案',
+                        '达到时限，未找到可行解','未确认可行性','待补信息或执行失败']
     claims: list[FactClaim] = Field(max_length=40)
 
 
@@ -49,6 +53,7 @@ class PendingDialog(Model):
     generation: int = 1
     status: Literal["awaiting_answer", "ready", "completed", "cancelled"] = "awaiting_answer"
     history: list[dict] = Field(default_factory=list)
+    archived_runs: list[dict] = Field(default_factory=list)
 
 
 class ConversationReply(Model):
@@ -90,8 +95,19 @@ def current_facts(run):
 
 
 def actual_conclusion(run):
-    if run.state.value!='完成': return '待补信息或执行失败'
-    return '可行且通过独立校验' if any(s.validation.valid for s in run.scenarios) else '无可行方案'
+    if run.state.value != '完成':
+        return '待补信息或执行失败'
+    verified = {s.dispatch.status for s in run.scenarios if s.validation.valid}
+    if 'optimal' in verified:
+        return '可行且通过独立校验'
+    if 'feasible_limit' in verified:
+        return '已有可行解，未证明最优'
+    statuses = {s.dispatch.status for s in run.scenarios}
+    if statuses == {'infeasible'}:
+        return '无可行方案'
+    if 'no_solution_limit' in statuses and statuses <= {'infeasible', 'no_solution_limit', 'rejected'}:
+        return '达到时限，未找到可行解'
+    return '未确认可行性'
 
 
 def validate_explanation(explanation,run):
@@ -204,8 +220,15 @@ def _serialized(method):
     def call(self,*args,**kwargs):
         request_id=kwargs.get('request_id') if method.__name__=='submit' else (args[0] if args else kwargs.get('request_id'))
         from .storage import file_lock
-        with file_lock(self._path(request_id).with_suffix('.lock')):
-            return method(self,*args,**kwargs)
+        with span('request', 'dialog.'+method.__name__, root=trace_root(self.directory)) as event:
+            with file_lock(self._path(request_id).with_suffix('.lock')):
+                reply = method(self,*args,**kwargs)
+                event.status = reply.status
+                if reply.run:
+                    event.run_id, event.input_version = reply.run.run_id, reply.run.input_version
+                elif reply.pending:
+                    event.run_id, event.input_version = reply.pending.base_run_id, reply.pending.input_version
+                return reply
     return call
 
 
@@ -216,7 +239,7 @@ class AgentSession:
     pending fields and baseline snapshots survive process/browser restarts.
     """
     def __init__(self,agent:EnergyAgent,client,directory='outputs/conversation'):
-        self.agent,self.client,self.directory=agent,client,Path(directory)
+        self.agent,self.client,self.directory=agent,client,local_directory(directory,suffix_budget=145)
         self.directory.mkdir(parents=True,exist_ok=True)
         agent.registry._tools['sensitivity_analysis']=Tool(SensitivityRequest,StudyResult,sensitivity_analysis)
 
@@ -326,6 +349,7 @@ class AgentSession:
         if answer is None:raise ValueError('未找到该回答turn_id')
         dialog.history.append({'event':'edit_answer','edit_id':edit_id,'text_sha':digest,'generation':dialog.generation+1,
             'turn_id':turn_id,'previous_text':answer['text'],'previous_run_id':receipt.get('new_run_id')})
+        self._archive_result(receipt,dialog)
         answer['text']=text;dialog.generation+=1
         self._reset(receipt,dialog);self._save(path,receipt)
         reply=self._advance(receipt,path)
@@ -337,6 +361,9 @@ class AgentSession:
         path,receipt=self._read(request_id);dialog=PendingDialog.model_validate(receipt['dialog'])
         if dialog.status=='cancelled':raise ValueError('已取消请求不能重新选择基准')
         dialog.history.append({'event':'rebase','previous_base_run_id':dialog.base_run_id,'previous_input_version':dialog.input_version})
+        self._archive_result(receipt,dialog)
+        dialog.archived_runs.append({'run_id':dialog.base_run_id,'input_version':dialog.input_version,
+            'snapshot':dialog.base_file,'artifact_ref':f'run:{dialog.base_run_id}/result.json'})
         dialog.generation+=1;dialog.base_run_id=previous.run_id;dialog.input_version=previous.input_version
         dialog.base_file=self._pin_base(previous,path,dialog.generation);dialog.confirmed_conditions=self._conditions(previous)
         self._reset(receipt,dialog)
@@ -366,7 +393,9 @@ class AgentSession:
             'grid_limit_kw':task.constraints.grid_limit_kw,'pv_limit_kw':task.constraints.pv_limit_kw,
             'assessment_mode':task.assessment_mode,'emission_species':task.emission_species,'period_start':task.data.timestamps[0].isoformat(),
             'period_end':task.data.timestamps[-1].isoformat(),'step_hours':task.data.step_hours,'intervals':len(task.data.timestamps),
-            'heat_fingerprint':heat_fingerprint(task),'economics':task.economics.model_dump() if task.economics else None}
+            'heat_fingerprint':heat_fingerprint(task),
+            'capacity_bounds':task.capacity_bounds.model_dump() if task.capacity_bounds else None,
+            'economics':task.economics.model_dump() if task.economics else None}
 
     @staticmethod
     def _reset(receipt,dialog):
@@ -387,11 +416,19 @@ class AgentSession:
             return self._clarify(receipt,path,[MissingField(field='heating_boundary',question='当前电侧任务未建模供热，请先确认供热边界和热负荷；不能宣称供热保持不变已验收。',reason='缺少供热模型')])
         context={'request':dialog.original_request,'answers':dialog.answers,'confirmed_run_id':previous.run_id,'input_version':previous.input_version,
             **dialog.confirmed_conditions,'authorized_contract':contract.model_dump(mode='json'),
+            'pending_fields':[m.model_dump() for m in contract.missing],
+            'condition_source':{**run_reference(previous),'constraint_source_id':previous.task.constraints.source_id},
+            'recent_dialogue':[{'edit_answer':'用户修订了已收集的回答。','rebase':'用户重新选择了基准。'}[item['event']]
+                for item in dialog.history if item.get('event') in {'edit_answer','rebase'}],
+            'history_summary':self._history_context(dialog),
             'quality_summary':previous.task.case_context.quality_summary if previous.task.case_context else '合成演示',
             'boundary':previous.task.case_context.boundary if previous.task.case_context else '单节点电热',
             'supported_operations':['modify','clarify','evaluate','compare','sensitivity','report','explain']}
+        if context['authorized_contract']['resolved_request'] == context['request']:
+            context['authorized_contract'].pop('resolved_request')
         if 'intent' not in receipt:
-            intent=self.client.call_tool('planning_intent',PlanningIntent,context)
+            with span('llm','planning_intent',run_id=previous.run_id,input_version=previous.input_version):
+                intent=self.client.call_tool('planning_intent',PlanningIntent,context)
             receipt['intent']=intent.model_dump();self._save(path,receipt)
         intent=PlanningIntent.model_validate(receipt['intent'])
         if contract.missing and any(m.field!='request_details' for m in contract.missing):
@@ -400,7 +437,19 @@ class AgentSession:
             fields=contract.missing or [MissingField(field='request_details',question='请明确希望修改的参数、数值和保留条件。',reason='需求仍需确认')]
             return self._clarify(receipt,path,fields)
         if intent.operation=='sensitivity':
-            study=self.agent.registry.call('sensitivity_analysis',SensitivityRequest(task=previous.task,options=self.agent.options,output_dir=str(self.directory/path.stem/'study')))
+            request = dialog.original_request
+            opening = r'(?:请|帮我|现在|再|\s)*'
+            execution = r'(?:开始|执行|运行|进行|计算|重算|做|跑)(?:一次|本次|当前)?'
+            study_name = r'(?:敏感性(?:分析)?|成本[—–－-]排放|成本与排放权衡)'
+            explicitly_requested = re.match(opening + execution + study_name, request) or re.fullmatch(
+                study_name + r'[。！!]?', request.strip()
+            )
+            if contract.edits or not explicitly_requested or re.search(r'不要|无需|禁止|不做|不执行', request):
+                receipt.pop('intent', None)
+                self._save(path, receipt)
+                raise LLMError('当前请求未授权敏感性求解；未启动计算')
+            with span('tool','sensitivity_analysis',run_id=previous.run_id,input_version=previous.input_version):
+                study=self.agent.registry.call('sensitivity_analysis',SensitivityRequest(task=previous.task,options=self.agent.options,output_dir=str(self.directory/path.stem/'study')))
             return self._remember(ConversationReply(status='completed',text=study.note,study=study,request_id=dialog.request_id),receipt,path)
         if intent.operation in ('compare','report','explain'):
             if contract.edits:return self._clarify(receipt,path,[MissingField(field='request_details',question='你要求修改条件，模型没有选择修改操作，请明确修改要求。',reason='操作与请求不符')])
@@ -415,8 +464,17 @@ class AgentSession:
             patch=_preserve_unsupported(contract.resolved_request,previous.task,contract.patch)
             task=revise_task(previous.task,patch,parent_run_id=previous.run_id,new_version=previous.input_version+dialog.generation)
             assert_preserved(previous.task,task,contract)
-        elif contract.edits:
-            raise LLMError('请求包含修改，但模型未选择修改操作；未求解')
+        elif contract.edits or not re.match(
+            r'(?:请|帮我|现在|再|\s)*(?:开始|重新|运行|执行)?(?:当前|本次)?(?:评估|求解|计算)',
+            dialog.original_request,
+        ):
+            receipt.pop('intent', None)
+            self._save(path, receipt)
+            raise LLMError('当前请求未授权重新评估，或包含未被正确选择的修改；未求解')
+        elif re.search(r'不要|无需|禁止|不需要|不(?:评估|求解|计算)', dialog.original_request):
+            receipt.pop('intent', None)
+            self._save(path, receipt)
+            raise LLMError('当前请求未授权重新评估；未求解')
         # Store the independently authorized before/after/preserve list before solving.
         self._save(path,receipt)
         run=self.agent.run(task,previous=previous)
@@ -434,18 +492,63 @@ class AgentSession:
         contract=ModificationContract.model_validate(receipt['contract']) if receipt.get('contract') else None
         return self._remember(ConversationReply(status='clarification',text=text,request_id=dialog.request_id,pending=dialog,contract=contract),receipt,path)
 
+    def _archive_result(self,receipt,dialog):
+        if receipt.get('new_run_file'):
+            snapshot = receipt['new_run_file']
+            old_run = RunResult.model_validate_json((self.directory/snapshot).read_bytes())
+            dialog.archived_runs.append({**run_reference(old_run),'snapshot':snapshot})
+
+    @staticmethod
+    def _history_context(dialog):
+        return [{k: value for k, value in item.items() if k != 'snapshot'}
+                for item in dialog.archived_runs]
+
+    def read_history(self, request_id, reference):
+        dialog = self.get_pending(request_id)
+        allowed = [*dialog.archived_runs, {'run_id': dialog.base_run_id, 'input_version': dialog.input_version,
+                  'snapshot': dialog.base_file, 'artifact_ref': f'run:{dialog.base_run_id}/result.json'}]
+        for item in allowed:
+            if item['artifact_ref'] != reference:
+                continue
+            snapshot = (self.directory / item['snapshot']).resolve(strict=True)
+            if snapshot.parent != self.directory.resolve():
+                break
+            run = RunResult.model_validate_json(snapshot.read_bytes())
+            if run.run_id == item['run_id'] and run.input_version == item['input_version']:
+                return run
+            break
+        raise ValueError('历史引用不属于此会话，或版本与回执不匹配')
+
     def _complete(self,run,receipt,path,request_id):
+        dialog=PendingDialog.model_validate(receipt['dialog'])
         context={'run_id':run.run_id,'conclusion':actual_conclusion(run),'current_facts':current_facts(run),
             'comparison_basis':run.changes.get('comparison_basis'),
+            'fact_source':run_reference(run), 'history_summary':self._history_context(dialog),
+            'evidence_summary':evidence_for_run(run),
             'failures':[{'candidate_id':s.candidate.candidate_id,'status':s.dispatch.status,'reasons':s.dispatch.reasons} for s in run.scenarios if not s.validation.valid]}
-        explanation=self.client.call_tool('grounded_explanation',GroundedExplanation,context,explain=True)
-        validate_explanation(explanation,run);receipt['explanation']=explanation.model_dump()
-        dialog=PendingDialog.model_validate(receipt['dialog']);dialog.status='completed';dialog.missing_fields=[]
+        verified = False
+        try:
+            with span('llm','grounded_explanation',run_id=run.run_id,input_version=run.input_version):
+                explanation=self.client.call_tool('grounded_explanation',GroundedExplanation,context,explain=True)
+                with span('validation','validate_explanation'):
+                    validate_explanation(explanation,run)
+            receipt['explanation']=explanation.model_dump()
+            verified = True
+        except LLMError as exc:
+            if exc.category not in {'model_timeout','model_unavailable'}:
+                raise
+            with span('report','deterministic_fallback',run_id=run.run_id,input_version=run.input_version) as event:
+                event.status = 'degraded'
+
+        dialog.status='completed';dialog.missing_fields=[]
         receipt['dialog']=dialog.model_dump()
         previous=RunResult.model_validate_json((self.directory/dialog.base_file).read_text(encoding='utf-8'))
         contract=ModificationContract.model_validate(receipt['contract']) if receipt.get('contract') else None
-        reply=ConversationReply(status='completed',text=deterministic_reply(run,previous,contract),run=run,request_id=request_id,
-            heat_unchanged=receipt.get('heat_unchanged'),explanation_verified=True,pending=dialog,contract=contract)
+        text = deterministic_reply(run,previous,contract)
+        if not verified:
+            text = '模型解释服务不可用，已降级为确定性报告。\n' + text
+        reply=ConversationReply(status='completed',text=text,run=run,request_id=request_id,
+            heat_unchanged=receipt.get('heat_unchanged'),explanation_verified=verified,pending=dialog,contract=contract)
         return self._remember(reply,receipt,path)
 
     def _remember(self,reply,receipt,path):

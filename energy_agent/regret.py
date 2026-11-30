@@ -1,4 +1,5 @@
 """Scenario recourse for fixed investments, using only existing solver tools."""
+from dataclasses import dataclass
 import csv
 import hashlib
 import json
@@ -16,8 +17,10 @@ from .economics import evaluate_economics
 from .evaluation import validate_solution
 from .regret_math import CostObservation, RegretAnalysis, analyze_regret
 from .schemas import (CAPACITY_FIELDS, Candidate, CapacityBounds, CapacityRange, ConstraintCheck,
-    Model, RunResult, SolutionValidation, SolverOptions, Source, ToolCall, ValidationRequest)
+    Model, RunResult, TaskRequest, SolutionValidation, SolverOptions, Source, ToolCall, ValidationRequest)
 from .storage import file_lock
+from .scenario_pool import map_bounded, peak_process_bytes
+from .solver_threads import highs_threads
 
 ScenarioField = Literal['electricity_price_multiplier','gas_price_multiplier','pv_multiplier','electric_load_multiplier']
 FIELDS = {'electricity_price_multiplier':'electricity_price','gas_price_multiplier':'gas_price',
@@ -101,11 +104,15 @@ class RegretRequest(Model):
     total_seconds: float = Field(default=60,gt=0,le=1800)
     mip_rel_gap: float = Field(default=1e-6,ge=0,le=.1)
     cost_tolerance_yuan: float = Field(default=1e-4,gt=0,le=.01)
+    workers: int = Field(default=1,ge=1,le=8)
+    solver_threads: int | None = Field(default=None,ge=1,le=8)
     confirm_large_annual: bool = False
     output_dir: str = 'outputs/regret'
 
     @model_validator(mode='after')
     def bound_request(self):
+        if self.workers * (self.solver_threads or 1) > (os.cpu_count() or 1):
+            raise ValueError('进程数与 HiGHS 线程数的乘积超过可用逻辑处理器数')
         task=self.baseline.task
         if (self.base_run_id!=self.baseline.run_id or self.input_version!=task.version
                 or self.input_version!=self.baseline.input_version or self.input_sha256!=digest(task)):
@@ -156,6 +163,7 @@ class RegretCell(CostObservation):
     npv_cost_yuan: float | None = None
     mip_gap: float | None = None
     solve_seconds: float | None = None
+    task_elapsed_seconds: float | None = None
     effective_solve_limits_seconds: list[float] = Field(default_factory=list)
     validation: SolutionValidation | None = None
     capacities_fixed: bool | None = None
@@ -188,6 +196,7 @@ class RegretResult(Model):
     files: dict[str,str]
     tool_call: ToolCall
     explanation: str
+    execution: dict = Field(default_factory=dict)
 
 
 def derive_scenario(task, scenario, base_run_id):
@@ -242,7 +251,12 @@ def evaluate_minimax_regret(request: RegretRequest) -> RegretResult:
     if not regret_enabled():
         raise ValueError('多情景最小后悔功能已关闭')
     req=RegretRequest.model_validate(request)
-    signature=digest(req.model_dump(mode='json',exclude={'output_dir'}))
+    excluded = {'output_dir'}
+    if req.workers == 1:
+        excluded.add('workers')
+    if req.solver_threads is None:
+        excluded.add('solver_threads')
+    signature=digest(req.model_dump(mode='json',exclude=excluded))
     out=Path(req.output_dir)/hashlib.sha256(req.request_id.encode()).hexdigest()
     out.mkdir(parents=True,exist_ok=True)
     with file_lock(out/'request.lock'):
@@ -261,11 +275,10 @@ def evaluate_minimax_regret(request: RegretRequest) -> RegretResult:
 
 
 def _evaluate(req,signature,out):
-    from .agent import EnergyAgent,Tool
     from .planning import investment_yuan
     budget=_Budget(req)  # Same bounded adapter-call pattern as constraint repair.
     base=req.baseline.task
-    cells=[];scenario_inputs={}
+    cells=[];scenario_inputs={};jobs=[]
     for scenario in req.scenarios:
         scenario_task=derive_scenario(base,scenario,req.base_run_id)
         checked=validate_inputs(scenario_task)
@@ -282,61 +295,50 @@ def _evaluate(req,signature,out):
                 capacity_sha256=selection.capacity_sha256,scenario_sha256=digest(scenario),cache_key=key,
                 investment_yuan=investment_yuan(candidate,base.devices))
             cells.append(cell)
-            if budget.calls>=req.max_solver_calls or perf_counter()-budget.started>=req.total_seconds:
-                cell.reasons=['共享调用/时间预算耗尽，单元未执行；不是不可行']
-                continue
-            task=bind_candidate(scenario_task,candidate,key,req.cost_basis)
-            agent=EnergyAgent(out/'runs',SolverOptions(time_limit_seconds=req.single_solve_seconds,mip_rel_gap=req.mip_rel_gap))
-            name='solve_capacity' if req.cost_basis=='npv' else 'solve_dispatch'
-            tool=agent.registry._tools[name]
-            raw_capacities={}
-            if req.cost_basis=='npv':
-                def fixed_solver(payload):
-                    solved=tool.function(payload.model_copy(update={'candidate_id':candidate.candidate_id}))
-                    raw_capacities.update({k:getattr(solved.candidate,k) for k in CAPACITY_FIELDS})
-                    if solved.dispatch.status in ('optimal','feasible_limit'):
-                        if any(abs(raw_capacities[k]-getattr(candidate,k))>1e-6 for k in CAPACITY_FIELDS):
-                            raise ValueError('固定容量求解返回了不同投资配置，拒绝作为同一方案')
-                        solved.candidate=candidate.model_copy(update={'source_id':task.capacity_bounds.source_id})
-                    return solved
-                function=fixed_solver
+            jobs.append(_CellWork(scenario_task,candidate,cell,out,req.cost_basis,req.single_solve_seconds,
+                                  req.mip_rel_gap,req.cost_tolerance_yuan,budget.started+req.total_seconds,
+                                  req.solver_threads or 1))
+    cancel_file = out/'cancel'
+    submitted = 0
+    worker_peaks = {}
+    stop = None
+    if req.workers == 1 and req.solver_threads is None:
+        for index, work in enumerate(jobs[:req.max_solver_calls]):
+            if cancel_file.exists() or perf_counter()>=work.deadline:
+                stop = 'cancelled' if cancel_file.exists() else 'batch_timeout'
+                break
+            submitted += 1
+            started = perf_counter()
+            try:
+                cells[index] = _solve_cell(work,budget)
+            except KeyboardInterrupt:
+                cells[index].feasibility = 'uncertain'
+                cells[index].reasons = ['已取消，正在执行的单元没有完整见证']
+                stop = 'cancelled'
+                break
+            cells[index].task_elapsed_seconds = perf_counter()-started
+        confirmed_calls = budget.calls
+    else:
+        outcome = map_bounded(_process_cell,jobs[:req.max_solver_calls],workers=req.workers,
+                              deadline=budget.started+req.total_seconds,cancel_file=cancel_file)
+        stop, submitted = outcome.stop_reason, len(outcome.submitted)
+        for index in outcome.submitted:
+            value = outcome.values.get(index)
+            if isinstance(value,tuple):
+                cells[index], pid, peak = value
+                if peak is not None:
+                    worker_peaks[pid] = max(peak,worker_peaks.get(pid,0))
+            elif value is None:
+                cells[index].feasibility = 'uncertain'
+                cells[index].reasons = ['单元已提交，批次停止前未取得完整见证']
             else:
-                function=tool.function
-            agent.registry._tools[name]=Tool(tool.input_schema,tool.output_schema,budget.wrap(function))
-            before=budget.calls
-            run=agent.run(task)
-            cell.effective_solve_limits_seconds=budget.call_limits[before:]
-            cell.run_id=run.run_id;cell.input_version=run.input_version
-            cell.task_sha256=digest(run.task);cell.data_sha256=data_fingerprint(run.task)
-            path=Path(run.files['json']);cell.result_file=str(path);cell.result_sha256=hashlib.sha256(path.read_bytes()).hexdigest()
-            cell.reasons=[i.message for i in run.issues]
-            if not run.scenarios:
-                cell.feasibility='uncertain' if budget.exhausted else 'error'
-                continue
-            outcome=run.scenarios[0];dispatch=outcome.dispatch
-            cell.solver_status=dispatch.status;cell.solve_seconds=dispatch.solve_seconds;cell.mip_gap=dispatch.mip_gap
-            cell.reasons+=dispatch.reasons
-            cell.returned_capacities=raw_capacities or {k:getattr(outcome.candidate,k) for k in CAPACITY_FIELDS}
-            cell.capacities_fixed=all(abs(getattr(outcome.candidate,k)-getattr(candidate,k))<=1e-7 for k in CAPACITY_FIELDS) if dispatch.status in ('optimal','feasible_limit') else None
-            cell.validation=validate_solution(ValidationRequest(task=validate_inputs(run.task).task,candidate=outcome.candidate,dispatch=dispatch))
-            cell.validation.checks.append(ConstraintCheck(name='first_stage_fixed',passed=cell.capacities_fixed is not False,max_violation=1 if cell.capacities_fixed is False else 0))
-            cell.validation.checks.append(ConstraintCheck(name='original_agent_validation',passed=outcome.validation.valid,max_violation=0 if outcome.validation.valid else 1))
-            unchanged=digest(run.task)==digest(task)
-            cell.validation.checks.append(ConstraintCheck(name='scenario_input_fixed',passed=unchanged,max_violation=0 if unchanged else 1))
-            cell.validation.valid=all(c.passed for c in cell.validation.checks)
-            if dispatch.status in ('optimal','feasible_limit') and outcome.validation.valid and cell.validation.valid and cell.capacities_fixed:
-                economic=evaluate_economics(run.task,outcome.candidate,dispatch,cell.validation.metrics)
-                cost=economic.npv_cost_yuan if economic else cell.validation.metrics.operating_cost_yuan
-                expected=dispatch.model_statistics.objective_value if economic and dispatch.model_statistics else dispatch.objective_yuan
-                violation=abs(cost-expected) if expected is not None else 1
-                cell.validation.checks.append(ConstraintCheck(name='regret_cost_objective',passed=violation<=req.cost_tolerance_yuan,max_violation=violation,tolerance=req.cost_tolerance_yuan))
-                cell.validation.valid=all(c.passed for c in cell.validation.checks)
-                if cell.validation.valid:
-                    cells[-1]=RegretCell.model_validate({**cell.model_dump(), 'feasibility':'feasible','cost_yuan':cost,
-                        'cost_is_optimal':dispatch.status=='optimal' and dispatch.mip_gap==0,'operating_cost_yuan':cell.validation.metrics.operating_cost_yuan,
-                        'emissions_kg':cell.validation.metrics.emissions_kg,'npv_cost_yuan':economic.npv_cost_yuan if economic else None})
-                    continue
-            cell.feasibility={'infeasible':'infeasible','no_solution_limit':'uncertain','rejected':'rejected'}.get(dispatch.status,'error')
+                cells[index].feasibility = 'error'
+                cells[index].reasons = ['工作进程异常：'+value]
+        confirmed_calls = sum(len(cell.effective_solve_limits_seconds) for cell in cells)
+    for cell in cells:
+        if cell.feasibility == 'not_run':
+            if not cell.reasons:
+                cell.reasons = ['调用或时间预算已用尽，或批次已取消；单元未执行']
     analysis=analyze_regret(cells,[c.candidate.candidate_id for c in req.candidates],[s.scenario_id for s in req.scenarios],
         next(s.scenario_id for s in req.scenarios if s.is_baseline),req.cost_tolerance_yuan)
     files={k:str(out/n) for k,n in [('json','regret.json'),('csv','matrix.csv'),('markdown','regret.md'),('request','request.json')]}
@@ -345,14 +347,107 @@ def _evaluate(req,signature,out):
         base_run_id=req.base_run_id,input_version=req.input_version,input_sha256=req.input_sha256,cost_basis=req.cost_basis,
         case_label=case_label(base),candidates=req.candidates,scenarios=req.scenarios,scenario_inputs=scenario_inputs,
         original_capacity_bounds=base.capacity_bounds.model_dump(mode='json') if base.capacity_bounds else None,
-        cells=cells,analysis=analysis,solver_calls=budget.calls,elapsed_seconds=elapsed,
+        cells=cells,analysis=analysis,solver_calls=confirmed_calls,elapsed_seconds=elapsed,
+        execution={'workers':req.workers,'solver_threads':req.solver_threads,
+                   'submitted':submitted,'stop_reason':stop,'parent_peak_bytes':peak_process_bytes(),
+                   'effective_solver_threads':(req.solver_threads or 1) if req.workers>1 or req.solver_threads else None,
+                   'worker_peak_bytes':list(worker_peaks.values())},
         limits={'single_solve_seconds':req.single_solve_seconds,'max_solver_calls':req.max_solver_calls,'total_seconds':req.total_seconds},
         sources=[s.model_dump(mode='json') for s in base.sources],files=files,
         tool_call=ToolCall(run_id=req.request_id,input_version=req.input_version,tool_name='evaluate_minimax_regret',status='success',seconds=elapsed,
-            summary=f'{analysis.status}；{budget.calls}次求解适配器调用；不自动采用',source_ids=[s.source_id for s in base.sources],result_file=files['json']),explanation='')
+            summary=f'{analysis.status}；{confirmed_calls}次可核对的求解适配器调用；不自动采用',source_ids=[s.source_id for s in base.sources],result_file=files['json']),explanation='')
     result.explanation=explain_regret(result)
     _export(result)
     return result
+
+
+
+@dataclass
+class _CellWork:
+    scenario_task: TaskRequest
+    candidate: Candidate
+    cell: RegretCell
+    output: Path
+    cost_basis: str
+    single_solve_seconds: float
+    mip_rel_gap: float
+    cost_tolerance_yuan: float
+    deadline: float
+    threads: int
+
+
+def _process_cell(work):
+    from types import SimpleNamespace
+
+    started = perf_counter()
+    remaining = work.deadline-started
+    if remaining<=0:
+        work.cell.reasons = ['工作进程启动时批次时间已用尽']
+        return work.cell,os.getpid(),peak_process_bytes()
+    budget = _Budget(SimpleNamespace(total_seconds=remaining,max_solver_calls=1,
+                                     single_solve_seconds=work.single_solve_seconds))
+    with highs_threads(work.threads):
+        cell = _solve_cell(work,budget)
+    cell.task_elapsed_seconds = perf_counter()-started
+    return cell,os.getpid(),peak_process_bytes()
+
+
+def _solve_cell(work,budget):
+    from .agent import EnergyAgent, Tool
+    cell, scenario_task, candidate = work.cell, work.scenario_task, work.candidate
+    task=bind_candidate(scenario_task,candidate,cell.cache_key,work.cost_basis)
+    agent=EnergyAgent(work.output/'runs',SolverOptions(time_limit_seconds=work.single_solve_seconds,mip_rel_gap=work.mip_rel_gap))
+    name='solve_capacity' if work.cost_basis=='npv' else 'solve_dispatch'
+    tool=agent.registry._tools[name]
+    raw_capacities={}
+    if work.cost_basis=='npv':
+        def fixed_solver(payload):
+            solved=tool.function(payload.model_copy(update={'candidate_id':candidate.candidate_id}))
+            raw_capacities.update({k:getattr(solved.candidate,k) for k in CAPACITY_FIELDS})
+            if solved.dispatch.status in ('optimal','feasible_limit'):
+                if any(abs(raw_capacities[k]-getattr(candidate,k))>1e-6 for k in CAPACITY_FIELDS):
+                    raise ValueError('固定容量求解返回了不同投资配置，拒绝作为同一方案')
+                solved.candidate=candidate.model_copy(update={'source_id':task.capacity_bounds.source_id})
+            return solved
+        function=fixed_solver
+    else:
+        function=tool.function
+    agent.registry._tools[name]=Tool(tool.input_schema,tool.output_schema,budget.wrap(function))
+    before=budget.calls
+    run=agent.run(task)
+    cell.effective_solve_limits_seconds=budget.call_limits[before:]
+    cell.run_id=run.run_id;cell.input_version=run.input_version
+    cell.task_sha256=digest(run.task);cell.data_sha256=data_fingerprint(run.task)
+    path=Path(run.files['json']);cell.result_file=str(path);cell.result_sha256=hashlib.sha256(path.read_bytes()).hexdigest()
+    cell.reasons=[i.message for i in run.issues]
+    if not run.scenarios:
+        cell.feasibility='uncertain' if budget.exhausted else 'error'
+        return cell
+    outcome=run.scenarios[0];dispatch=outcome.dispatch
+    cell.solver_status=dispatch.status;cell.solve_seconds=dispatch.solve_seconds;cell.mip_gap=dispatch.mip_gap
+    cell.reasons+=dispatch.reasons
+    cell.returned_capacities=raw_capacities or {k:getattr(outcome.candidate,k) for k in CAPACITY_FIELDS}
+    cell.capacities_fixed=all(abs(getattr(outcome.candidate,k)-getattr(candidate,k))<=1e-7 for k in CAPACITY_FIELDS) if dispatch.status in ('optimal','feasible_limit') else None
+    cell.validation=validate_solution(ValidationRequest(task=validate_inputs(run.task).task,candidate=outcome.candidate,dispatch=dispatch))
+    cell.validation.checks.append(ConstraintCheck(name='first_stage_fixed',passed=cell.capacities_fixed is not False,max_violation=1 if cell.capacities_fixed is False else 0))
+    cell.validation.checks.append(ConstraintCheck(name='original_agent_validation',passed=outcome.validation.valid,max_violation=0 if outcome.validation.valid else 1))
+    unchanged=digest(run.task)==digest(task)
+    cell.validation.checks.append(ConstraintCheck(name='scenario_input_fixed',passed=unchanged,max_violation=0 if unchanged else 1))
+    cell.validation.valid=all(c.passed for c in cell.validation.checks)
+    if dispatch.status in ('optimal','feasible_limit') and outcome.validation.valid and cell.validation.valid and cell.capacities_fixed:
+        economic=evaluate_economics(run.task,outcome.candidate,dispatch,cell.validation.metrics)
+        cost=economic.npv_cost_yuan if economic else cell.validation.metrics.operating_cost_yuan
+        expected=dispatch.model_statistics.objective_value if economic and dispatch.model_statistics else dispatch.objective_yuan
+        violation=abs(cost-expected) if expected is not None else 1
+        cell.validation.checks.append(ConstraintCheck(name='regret_cost_objective',passed=violation<=work.cost_tolerance_yuan,max_violation=violation,tolerance=work.cost_tolerance_yuan))
+        cell.validation.valid=all(c.passed for c in cell.validation.checks)
+        if cell.validation.valid:
+            return RegretCell.model_validate({**cell.model_dump(), 'feasibility':'feasible','cost_yuan':cost,
+                'cost_is_optimal':dispatch.status=='optimal' and dispatch.mip_gap==0,'operating_cost_yuan':cell.validation.metrics.operating_cost_yuan,
+                'emissions_kg':cell.validation.metrics.emissions_kg,'npv_cost_yuan':economic.npv_cost_yuan if economic else None})
+    cell.feasibility={'infeasible':'infeasible','no_solution_limit':'uncertain','rejected':'rejected'}.get(dispatch.status,'error')
+    return cell
+
 
 
 def explain_regret(result):

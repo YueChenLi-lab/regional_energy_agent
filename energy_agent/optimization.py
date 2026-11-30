@@ -9,6 +9,7 @@ import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import coo_matrix
 
+from .solver_threads import solve_milp
 from .planning import investment_yuan
 from .schemas import DispatchPoint, DispatchResult, SolveRequest
 
@@ -119,7 +120,7 @@ def solve_dispatch(request: SolveRequest) -> DispatchResult:
 
     matrix = coo_matrix((values, (rows, cols)), shape=(len(row_lower), size)).tocsc()
     try:
-        result = milp(cost, integrality=integrality, bounds=Bounds(lower, upper),
+        result = solve_milp(milp, cost, integrality=integrality, bounds=Bounds(lower, upper),
                       constraints=LinearConstraint(matrix, row_lower, row_upper),
                       options={"time_limit": request.options.time_limit_seconds,
                                "mip_rel_gap": request.options.mip_rel_gap, "presolve": True})

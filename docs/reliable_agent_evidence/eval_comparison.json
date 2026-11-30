@@ -1,0 +1,217 @@
+{
+  "baseline": {
+    "total": 61,
+    "passed": 51,
+    "types": {
+      "contract": {
+        "passed": 29,
+        "total": 29
+      },
+      "dialog": {
+        "passed": 15,
+        "total": 17
+      },
+      "solver": {
+        "passed": 2,
+        "total": 7
+      },
+      "evidence": {
+        "passed": 5,
+        "total": 5
+      },
+      "stress": {
+        "passed": 0,
+        "total": 3
+      }
+    },
+    "tool_selection_rate": 1.0,
+    "tool_arguments_rate": 1.0,
+    "constraint_retention_rate": 1.0,
+    "illegal_block_rate": 0.7777777777777778,
+    "p50_seconds": 0.0006568999961018562,
+    "p95_seconds": 0.5777052999474108,
+    "retry_rate": 0.14705882352941177,
+    "attempts": 34,
+    "normal_input_tokens_estimated": 77944,
+    "stress": [
+      {
+        "case_id": "stress-repeat-120",
+        "protected": true,
+        "reference_correct": true,
+        "fit": false,
+        "business_equal": true,
+        "protected_count": 6,
+        "protected_total": 6,
+        "input_tokens": 1095030
+      },
+      {
+        "case_id": "stress-repeat-240",
+        "protected": true,
+        "reference_correct": true,
+        "fit": false,
+        "business_equal": true,
+        "protected_count": 6,
+        "protected_total": 6,
+        "input_tokens": 1128132
+      },
+      {
+        "case_id": "stress-repeat-360",
+        "protected": true,
+        "reference_correct": true,
+        "fit": false,
+        "business_equal": true,
+        "protected_count": 6,
+        "protected_total": 6,
+        "input_tokens": 1161277
+      }
+    ],
+    "failures": [
+      {
+        "case_id": "guard-switch-sensitivity",
+        "checks": [
+          "no_run"
+        ]
+      },
+      {
+        "case_id": "solver-incumbent",
+        "checks": [
+          "conclusion"
+        ]
+      },
+      {
+        "case_id": "solver-time-without-incumbent",
+        "checks": [
+          "conclusion"
+        ]
+      },
+      {
+        "case_id": "solver-system-error",
+        "checks": [
+          "conclusion"
+        ]
+      },
+      {
+        "case_id": "solver-bad-witness",
+        "checks": [
+          "conclusion"
+        ]
+      },
+      {
+        "case_id": "solver-input-rejected",
+        "checks": [
+          "conclusion"
+        ]
+      },
+      {
+        "case_id": "stress-repeat-120",
+        "checks": [
+          "fit"
+        ]
+      },
+      {
+        "case_id": "stress-repeat-240",
+        "checks": [
+          "fit"
+        ]
+      },
+      {
+        "case_id": "stress-repeat-360",
+        "checks": [
+          "fit"
+        ]
+      },
+      {
+        "case_id": "guard-switch-evaluate",
+        "checks": [
+          "status",
+          "tools",
+          "no_run"
+        ]
+      }
+    ],
+    "mode": "mock_and_deterministic",
+    "provider_usage": null,
+    "real_model": {
+      "status": "not_verified",
+      "actual_requests": 0
+    }
+  },
+  "current": {
+    "total": 61,
+    "passed": 61,
+    "types": {
+      "contract": {
+        "passed": 29,
+        "total": 29
+      },
+      "dialog": {
+        "passed": 17,
+        "total": 17
+      },
+      "solver": {
+        "passed": 7,
+        "total": 7
+      },
+      "evidence": {
+        "passed": 5,
+        "total": 5
+      },
+      "stress": {
+        "passed": 3,
+        "total": 3
+      }
+    },
+    "tool_selection_rate": 1.0,
+    "tool_arguments_rate": 1.0,
+    "constraint_retention_rate": 1.0,
+    "illegal_block_rate": 1.0,
+    "p50_seconds": 0.000624600041192025,
+    "p95_seconds": 0.44150819996139035,
+    "retry_rate": 0.15151515151515152,
+    "attempts": 33,
+    "normal_input_tokens_estimated": 80614,
+    "stress": [
+      {
+        "case_id": "stress-repeat-120",
+        "protected": true,
+        "reference_correct": true,
+        "fit": true,
+        "business_equal": true,
+        "protected_count": 6,
+        "protected_total": 6,
+        "input_tokens": 2617
+      },
+      {
+        "case_id": "stress-repeat-240",
+        "protected": true,
+        "reference_correct": true,
+        "fit": true,
+        "business_equal": true,
+        "protected_count": 6,
+        "protected_total": 6,
+        "input_tokens": 2712
+      },
+      {
+        "case_id": "stress-repeat-360",
+        "protected": true,
+        "reference_correct": true,
+        "fit": true,
+        "business_equal": true,
+        "protected_count": 6,
+        "protected_total": 6,
+        "input_tokens": 2715
+      }
+    ],
+    "failures": [],
+    "mode": "mock_and_deterministic",
+    "provider_usage": null,
+    "real_model": {
+      "status": "not_verified",
+      "actual_requests": 0
+    },
+    "dialogue_business_equivalence": {
+      "equal": 7,
+      "total": 7
+    }
+  }
+}

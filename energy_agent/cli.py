@@ -22,6 +22,19 @@ def main(argv=None) -> int:
     register_counterfactual_commands(commands)
     from .regret_cli import register_regret_commands
     register_regret_commands(commands)
+    evaluation = commands.add_parser("eval", help="离线固定案例行为评测")
+    evaluation.add_argument("--output", type=Path, required=True)
+    evaluation.add_argument("--split", choices=("fixed", "dev"), default="fixed")
+    evaluation.add_argument("--baseline", type=Path, help="基线 Git 工作树路径")
+    artifact = commands.add_parser("context-artifact", help="解析已选运行的证据引用")
+    artifact.add_argument("--run", type=Path, required=True)
+    artifact.add_argument("--ref", required=True)
+    trace = commands.add_parser("trace", help="只读查看 JSONL 调用链")
+    trace.add_argument("--file", type=Path, required=True)
+    bench = commands.add_parser("regret-bench", help="比较串行、进程池与 HiGHS 线程配置")
+    bench.add_argument("--output", type=Path, required=True)
+    bench.add_argument("--repeats", type=int, choices=range(1,6), default=2)
+    bench.add_argument("--annual", action="store_true", help="显式改用全年矩阵")
     demo = commands.add_parser("demo", help="合成演示数据，无需模型密钥")
     demo.add_argument("--seed", type=int, default=42)
     demo.add_argument("--hours", type=int, default=168)
@@ -41,6 +54,35 @@ def main(argv=None) -> int:
         command.add_argument("--grid-limit", type=float)
         command.add_argument("--pv-limit", type=float)
     args = parser.parse_args(argv)
+    if args.command == "regret-bench":
+        import subprocess
+        from .regret_benchmark import benchmark
+        try:
+            return benchmark(args)
+        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            parser.exit(2, f"并发实验未完成：{exc}\n")
+    if args.command == "trace":
+        from .tracing import call_tree, read_trace, stage_summary
+        try:
+            rows = read_trace(args.file)
+            print(json.dumps({"stages":stage_summary(rows),"spans":call_tree(rows)},ensure_ascii=False,indent=2))
+        except (OSError, ValueError) as exc:
+            parser.exit(2, f"Trace 读取失败：{exc}\n")
+        return 0
+    if args.command == "eval":
+        import subprocess
+        from evals.runner import run_evaluation
+        try:
+            return run_evaluation(args.output, args.split, args.baseline)
+        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            parser.exit(2, f"评测未完成：{exc}\n")
+    if args.command == "context-artifact":
+        from .context import resolve_artifact
+        try:
+            print(resolve_artifact(args.run, args.ref))
+        except (ValueError, OSError) as exc:
+            parser.exit(2, f"证据未找到：{exc}\n")
+        return 0
     if args.command == 'regret':
         from .regret_cli import handle_regret_command
         try:

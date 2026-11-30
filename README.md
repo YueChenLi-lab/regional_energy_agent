@@ -8,6 +8,31 @@
 
 两项决策扩展现可在“优化结果”中独立加载并运行**24小时合成演示**：反事实三路径修复，以及三种配置×四个情景的最小最大后悔分析。先加载、确认，再真实求解；无需模型密钥，不改写当前项目。空授权给出中文提示，提交时重新装配受限工具表。见[操作、修复与验证](docs/decision_extension_demos.md)、[新计算报告与完整见证](docs/decision_demo_evidence/README.md)。
 
+## 工程验收与本地观测
+
+默认使用离线规则、合成数据、已归档证据与 MockTransport。确认工作树后，可在项目根目录运行以下命令。
+
+```powershell
+python -m pytest -q
+python -m energy_agent.cli demo --seed 42 --hours 6 --output outputs/demo
+git worktree add --detach ../rea-baseline 84540d45aebb98fad9a81553853e30292ece6d48
+python -m energy_agent.cli eval --baseline ../rea-baseline --output outputs/eval
+python -m energy_agent.cli eval --split dev --output outputs/eval-dev
+python -m energy_agent.cli regret-bench --output outputs/regret-bench --repeats 2
+$trace = Get-ChildItem outputs/demo/traces/*.jsonl | Select-Object -First 1
+python -m energy_agent.cli trace --file $trace.FullName
+$env:ENERGY_AGENT_TRACE_DIR = "outputs/demo/traces"
+python -m streamlit run app.py
+```
+
+在侧栏打开“运行观测”查看阶段耗时、失败类型和评测对照。观察页刷新只读。使用新输出目录重跑评测或基准实验。可用 ENERGY_AGENT_CONTEXT_TOKENS 配置模型上下文窗口，默认 16000，另由工具调用预留输出额度。已确认事实超预算时请求在传输前停止。使用 context-artifact --run RESULT --ref REF 解析运行证据，或使用 agent-dialog --action history --request-id ID --output DIR --ref REF 从会话基准快照读取摘要。
+
+情景实验默认使用相同的 24 小时合成矩阵；全年验证须显式增加 --annual。正式情景请求可设置 workers、solver_threads、single_solve_seconds 和 total_seconds。默认串行。可在固定请求的输出目录创建 cancel 标志文件停止批次；CLI 也可用 Ctrl+C。已完成的独立校验结果保留。
+
+真实模型需要在环境中配置 LLM_BASE_URL、LLM_MODEL、LLM_API_KEY，并显式设置 ENERGY_AGENT_ENABLE_LLM=1。真实验收命令另需 --real-model，含重试最多 10 次。使用新的独立输出目录保存真实记录。
+
+方法见[设计与 ADR](docs/reliable_agent_adr.md)，现场结果见[工程验收记录](docs/reliable_agent_acceptance.md)和[固定集评测](docs/reliable_agent_evidence/eval_fixed.md)。
+
 ## v0.5：决策问答工作台与统一展示
 
 集成用户提供并审计修正的Claude前端草稿：65/35双栏问答工作台、移动单栏、真实五阶段快照、当前基准/结果及版本、修改与保留项、统一可比性判断。规划修改继续使用原助手；反事实与稳健决策入口只导航到受限授权表单，**尚未实现统一自由文本自动路由**。
@@ -116,7 +141,7 @@ DeepSeek继续使用`energy_agent/llm.py`，从项目根`.env`或环境变量读
 v0.3交付时没有项目环境密钥，**当时真实模型请求0次**；v0.3.1已完成真实验收，本地模拟协议测试和确定性全年预算修改已验证，不能替代真实调用。配置后直接运行（RUN替换为上一命令输出的电热result.json）：
 
 ```bash
-.venv/bin/python -m energy_agent.cli llm-acceptance --run RUN --output outputs/deepseek_acceptance --time-limit 60
+.venv/bin/python -m energy_agent.cli llm-acceptance --real-model --run RUN --output outputs/deepseek_acceptance --time-limit 60
 .venv/bin/python -m energy_agent.cli agent-chat --run RUN --text "预算减少20%，供热要求保持不变。" --request-id budget20-001 --output outputs/chat
 ```
 

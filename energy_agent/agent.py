@@ -10,6 +10,8 @@ from uuid import uuid4
 from pydantic import BaseModel, ValidationError
 
 from .data import validate_inputs
+from .tracing import span, trace_root
+from .storage import local_directory
 from .evaluation import compare_scenarios, validate_solution
 from .optimization import solve_dispatch
 from .capacity import CapacitySolveRequest, CapacitySolution, solve_capacity
@@ -155,12 +157,18 @@ def compare_runs(previous: RunResult, current: RunResult) -> dict:
 
 class EnergyAgent:
     def __init__(self, output_dir: str | Path = "outputs", options: SolverOptions | None = None):
-        self.output_dir = Path(output_dir)
+        self.output_dir = local_directory(output_dir, suffix_budget=85)
         self.options = options or SolverOptions()
         self.registry = ToolRegistry()
 
     def run(self, task: TaskRequest | dict, previous: RunResult | None = None) -> RunResult:
         run_id = uuid4().hex
+        with span("request", "evaluate", root=trace_root(self.output_dir), run_id=run_id) as request_span:
+            result = self._run(task, previous, run_id, request_span)
+            request_span.status = result.state.name.lower()
+            return result
+
+    def _run(self, task, previous, run_id, request_span):
         run_dir = self.output_dir / run_id
         (run_dir / "tools").mkdir(parents=True, exist_ok=False)
         try:
@@ -183,15 +191,21 @@ class EnergyAgent:
             result = RunResult(run_id=run_id, input_version=request.version, state=RunState.NEEDS_INPUT,
                 states=[RunState.RECEIVED, RunState.VALIDATING, RunState.NEEDS_INPUT], task=request, issues=issues,
                 solver_options=self.options, previous_run_id=previous.run_id if previous else request.parent_run_id)
+            request_span.input_version = request.version
             path = run_dir / "tools" / "001_validate_inputs.json"
+            with span("tool", "validate_inputs", artifact_ref=f"run:{run_id}/tools/{path.name}") as event:
+                event.fail("input_schema", "needs_input")
             path.write_text(json.dumps({"issues": [i.model_dump() for i in issues]}, ensure_ascii=False, indent=2), encoding="utf-8")
             result.tool_calls.append(ToolCall(run_id=run_id, input_version=request.version, tool_name="validate_inputs", status="error", seconds=0,
                 summary="输入 schema 校验失败；保留合法输入部分，未执行任何求解", source_ids=[s.source_id for s in request.sources], result_file=str(path)))
-            result.files = export_run(result, run_dir)
+            with span("report", "export_run", artifact_ref=f"run:{run_id}/result.json"):
+                result.files = export_run(result, run_dir)
             return result
         result = RunResult(run_id=run_id, input_version=request.version, state=RunState.RECEIVED,
             states=[RunState.RECEIVED], task=request, solver_options=self.options,
             previous_run_id=previous.run_id if previous else request.parent_run_id)
+
+        request_span.input_version = request.version
 
         def state(value):
             result.state = value
@@ -201,7 +215,27 @@ class EnergyAgent:
             started = perf_counter()
             path = run_dir / "tools" / f"{len(result.tool_calls)+1:03d}_{name}.json"
             try:
-                value = self.registry.call(name, payload)
+                stage = {"solve_dispatch":"solver","solve_capacity":"solver","validate_solution":"validation",
+                         "generate_report":"report"}.get(name,"tool")
+                with span("tool", name, artifact_ref=f"run:{run_id}/tools/{path.name}"):
+                    if stage == "tool":
+                        value = self.registry.call(name, payload)
+                    else:
+                        with span(stage, name) as event:
+                            value = self.registry.call(name, payload)
+                            dispatch = value.dispatch if name == "solve_capacity" else value
+                            if stage == "solver":
+                                event.status = dispatch.status
+                                if dispatch.status in {"no_solution_limit","feasible_limit"}:
+                                    event.error_type = "solver_limit"
+                                elif dispatch.status in {"error","invalid"}:
+                                    event.error_type = "solver_error"
+                            elif stage == "validation" and not value.valid:
+                                if payload.dispatch.status in {"optimal","feasible_limit"}:
+                                    event.fail("independent_validation_failed")
+                                else:
+                                    event.status = "no_witness"
+
             except Exception as exc:
                 path.write_text(json.dumps({"error_type": type(exc).__name__, "message": str(exc)}, ensure_ascii=False, indent=2), encoding="utf-8")
                 result.tool_calls.append(ToolCall(run_id=run_id, input_version=request.version, tool_name=name, status="error",
@@ -252,7 +286,8 @@ class EnergyAgent:
             result.issues.append(Issue(field="execution", message=f"工具执行失败：{type(exc).__name__}: {exc}"))
             state(RunState.FAILED)
         # Final serialization includes the report tool log and paths, avoiding stale trace files.
-        result.files = export_run(result, run_dir)
+        with span("report", "export_run", artifact_ref=f"run:{run_id}/result.json"):
+            result.files = export_run(result, run_dir)
         return result
 
     def run_text(self, text: str, task: TaskRequest, client, previous: RunResult | None = None, *, request_id: str | None = None) -> RunResult:
