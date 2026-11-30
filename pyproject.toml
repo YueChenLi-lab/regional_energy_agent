@@ -20,10 +20,11 @@ test = ["pytest==9.1.1"]
 energy-agent = "energy_agent.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["energy_agent*"]
+include = ["energy_agent*", "evals"]
 
 [tool.setuptools.package-data]
 energy_agent = ["*.json", "console/*.css"]
+evals = ["*.jsonl"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

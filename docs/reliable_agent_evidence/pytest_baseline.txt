@@ -1,0 +1,14 @@
+基线 84540d45aebb98fad9a81553853e30292ece6d48
+Windows，使用短临时目录。
+代表性诊断：原嵌套输出路径触发 WinError 3/206，UI 表现为未生成预期回执。
+
+=========================== short test summary info ===========================
+FAILED tests/test_competition_console.py::test_workbench_uses_existing_clarification_recompute_and_request_protection
+FAILED tests/test_decision_demos.py::test_fresh_decision_registration_repairs_missing_optional_tool
+FAILED tests/test_decision_demos.py::test_actual_demo_receipt_replay_and_input_preservation[repair]
+FAILED tests/test_decision_demos.py::test_actual_demo_receipt_replay_and_input_preservation[regret]
+FAILED tests/test_decision_demos.py::test_demo_ui_opt_in_real_run_passive_refresh_and_project_unchanged[repair]
+FAILED tests/test_decision_demos.py::test_demo_ui_opt_in_real_run_passive_refresh_and_project_unchanged[regret]
+FAILED tests/test_decision_workspace.py::test_workspace_multiturn_restores_pinned_base_edits_cancels_without_real_api
+FAILED tests/test_dialog_ui_v031.py::test_ui_clarification_restore_answer_and_duplicate_without_real_network
+8 failed, 365 passed in 296.20s (0:04:56)

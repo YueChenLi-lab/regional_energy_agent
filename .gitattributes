@@ -27,3 +27,6 @@ docs/v05_ui_evidence/** -text
 # Preserve generated demo evidence hashes and ZIP member checks across Windows.
 docs/decision_demo_evidence/** -text
 docs/decision_demo_evidence/*.csv whitespace=cr-at-eol
+
+# Keep the archived evaluation exports byte-stable across platforms.
+docs/reliable_agent_evidence/*.csv -text whitespace=cr-at-eol

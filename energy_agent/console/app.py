@@ -73,6 +73,9 @@ def main() -> None:
     st.html('''<header class="rea-header"><div><span class="rea-eyebrow">Energy Planning Console</span>
     <strong>区域综合能源低碳规划评估 Agent</strong></div>
     <span class="rea-badge">比赛展示界面 · 复用现有计算流程</span></header>''')
+    if st.sidebar.toggle("运行观测", key="console_observability"):
+        from .observability import render
+        render()
     # All five tabs render each time: Streamlit keeps existing widget-backed
     # session keys alive, and no data/model/solver is called just by navigating.
     tabs = st.tabs(PAGES, key='console_navigation', on_change='rerun')

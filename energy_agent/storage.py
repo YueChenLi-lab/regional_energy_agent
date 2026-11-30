@@ -29,3 +29,16 @@ def file_lock(path):
             else:
                 import fcntl
                 fcntl.flock(handle.fileno(),fcntl.LOCK_UN)
+
+
+def local_directory(path, *, suffix_budget=0):
+    """Use the Win32 extended path form when the generated suffix needs it."""
+    directory = Path(path)
+    if os.name != "nt":
+        return directory
+    absolute = os.path.abspath(directory)
+    if absolute.startswith("\\\\?\\") or len(absolute) + suffix_budget < 248:
+        return directory
+    if absolute.startswith("\\\\"):
+        return Path("\\\\?\\UNC\\" + absolute[2:])
+    return Path("\\\\?\\" + absolute)

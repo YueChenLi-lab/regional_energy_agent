@@ -18,11 +18,17 @@ from typing import Protocol, runtime_checkable
 import httpx
 from pydantic import ValidationError
 
+from .context import ContextBudgetExceeded, ContextManager, wire_json
 from .schemas import TaskPatch, TaskRequest
+from .tracing import safe_label, span
 
 
 class LLMError(ValueError):
     """A user-facing model error that never contains credentials or response bodies."""
+
+    def __init__(self, message, *, category="model_rejected"):
+        super().__init__(message)
+        self.category = category
 
 
 @runtime_checkable
@@ -124,6 +130,7 @@ class OpenAICompatibleClient:
         budget=None,
         parse_max_tokens: int = 1000,
         explain_max_tokens: int = 1600,
+        context_manager: ContextManager | None = None,
     ) -> None:
         if not all(value.strip() for value in (base_url, model, api_key)):
             raise LLMError("模型服务地址、模型名和密钥均需配置；请在环境设置中提供，勿在聊天中粘贴密钥。")
@@ -151,6 +158,7 @@ class OpenAICompatibleClient:
         self.parse_max_tokens, self.explain_max_tokens = parse_max_tokens, explain_max_tokens
         self.budget = budget or RequestBudget()
         self._host = url.host
+        self.context_manager = context_manager or ContextManager.from_environment()
 
     @classmethod
     def from_environment(
@@ -161,6 +169,8 @@ class OpenAICompatibleClient:
         if missing:
             raise LLMError("模型配置不完整，缺少：" + "、".join(missing))
         kwargs.setdefault("provider", env.get("LLM_PROVIDER", "auto"))
+        if "context_manager" not in kwargs:
+            kwargs["context_manager"] = ContextManager.from_environment(env)
         return cls(*(env[name] for name in _SETTINGS), **kwargs)
 
     def parse_patch(self, text: str, task: TaskRequest) -> TaskPatch:
@@ -228,7 +238,7 @@ class OpenAICompatibleClient:
         raise AssertionError("unreachable")
 
 
-    def _post(self, client, messages, name, schema, max_tokens):
+    def _post(self, client, messages, name, schema, max_tokens, *, optional=None):
         body = {"model": self._model, "messages": messages, "temperature": 0,
             "max_tokens": max_tokens, "stream": False,
             "tools": [{"type":"function","function":{"name":name,"description":"仅输出受限结构化数据；不执行代码或任意网络操作", "parameters":schema}}],
@@ -237,26 +247,43 @@ class OpenAICompatibleClient:
             body["thinking"] = {"type":"disabled"}
         else:
             body["parallel_tool_calls"] = False
+        try:
+            body, context_usage = self.context_manager.prepare(body, optional=optional)
+        except ContextBudgetExceeded as exc:
+            raise LLMError(str(exc), category='context_budget') from None
         for retry in range(2):
-            index = self.budget.reserve(self.provider,self._model,name)
+            model_label = "[redacted]" if self._api_key in self._model else safe_label(self._model)
+            index = self.budget.reserve(self.provider,model_label,name)
+            self.budget.records[index]["context"] = context_usage
             started = time.perf_counter()
-            try:
-                response=client.post(self._url,headers={"Authorization":f"Bearer {self._api_key}"},timeout=self.timeout_seconds,json=body)
-            except httpx.HTTPError:
-                self.budget.finish(index,"transport_error",time.perf_counter()-started)
-                raise LLMError("模型服务连接失败或超时；未应用任何模型输出。") from None
-            usage={}
-            if response.is_success:
+            with span("llm", "http_completion") as event:
+                event.model = model_label
+                event.provider = self.provider
+                event.retry = retry > 0 or len(messages) > 2
+                event.attempt = index + 1
+                event.context = context_usage
                 try:
-                    raw=response.json().get("usage",{})
-                    usage={k:v for k,v in raw.items() if k in ("prompt_tokens","completion_tokens","total_tokens") and isinstance(v,int) and v>=0}
-                except (ValueError,AttributeError): pass
-            self.budget.finish(index,str(response.status_code),time.perf_counter()-started,usage)
+                    response=client.post(self._url,headers={"Authorization":f"Bearer {self._api_key}"},timeout=self.timeout_seconds,json=body)
+                except httpx.HTTPError as exc:
+                    category = "model_timeout" if isinstance(exc,httpx.TimeoutException) else "model_unavailable"
+                    self.budget.finish(index,category,time.perf_counter()-started)
+                    raise LLMError("模型服务连接失败或超时，已停止模型操作。", category=category) from None
+                usage={}
+                if response.is_success:
+                    try:
+                        raw=response.json().get("usage",{})
+                        usage={k:v for k,v in raw.items() if k in ("prompt_tokens","completion_tokens","total_tokens") and type(v) is int and v>=0}
+                    except (ValueError,AttributeError): pass
+                else:
+                    event.fail("model_unavailable" if response.status_code >= 500 or response.status_code == 429 else "model_http_error")
+                event.provider_usage(usage)
+                self.budget.finish(index,str(response.status_code),time.perf_counter()-started,usage)
             if response.status_code in (429,500,502,503,504) and retry==0:
                 time.sleep(0.25)
                 continue
             if not response.is_success:
-                raise LLMError(f"模型服务返回 HTTP {response.status_code}；请检查服务配置、权限或额度。未读取响应正文。")
+                raise LLMError(f"模型服务返回 HTTP {response.status_code}；请检查服务配置、权限或额度。未读取响应正文。",
+                               category="model_unavailable" if response.status_code>=500 or response.status_code==429 else "model_http_error")
             return response
         raise AssertionError("unreachable")
 
@@ -264,11 +291,14 @@ class OpenAICompatibleClient:
         allowed={"planning_intent","grounded_explanation","connectivity_check"}
         if name not in allowed:
             raise LLMError("未注册的模型工具")
+        optional_keys = {"recent_dialogue", "history_summary", "evidence_summary"}
+        optional = {key: value for key, value in context.items() if key in optional_keys}
+        required = {key: value for key, value in context.items() if key not in optional_keys}
         messages=[{"role":"system","content": "你是能源规划Agent。只能调用指定工具，不能执行Shell、Python或网络。需要澄清不明确的要求。修改必须依据authorized_contract：missing非空时选择clarify并列出待补字段，不得猜测数值。missing为空且有edits时选择modify，patch逐项引用authorized_contract.patch，不能增加或遗漏修改。预算减少p%表示乘(1-p/100)，降到原来的p%表示乘p/100；金额按元，万元乘10000。分别处理electric_demand_scale和heat_demand_scale；保持供热须preserve_heat=true，可单独修改电负荷。经济修改用economics子结构，不得夹带取消排放约束或降低热需求。接续回答使用原请求、answers及已固定基准，不把回答当新指令。经济NPV已支持，生命周期碳与隐含排放不支持。解释只能逐字引用给定current_facts中的字段和值，run_id必须是当前运行。不要生成新数值。"},
-                  {"role":"user","content":json.dumps(context,ensure_ascii=False)}]
+                  {"role":"user","content":wire_json(required)}]
         def run(client):
             for attempt in range(self.max_attempts):
-                response=self._post(client,messages,name,schema_class.model_json_schema(),self.explain_max_tokens if explain else self.parse_max_tokens)
+                response=self._post(client,messages,name,schema_class.model_json_schema(),self.explain_max_tokens if explain else self.parse_max_tokens,optional=optional)
                 try:
                     choices=response.json()["choices"]
                     if len(choices)!=1 or choices[0].get("finish_reason")!="tool_calls": raise ValueError()
@@ -277,9 +307,12 @@ class OpenAICompatibleClient:
                     call=calls[0]
                     if call['type']!='function' or call['function']['name']!=name: raise ValueError()
                     return schema_class.model_validate_json(call['function']['arguments'])
-                except (ValueError,KeyError,TypeError,ValidationError):
+                except (ValueError,KeyError,IndexError,TypeError,ValidationError):
+                    with span("validation","model_tool_schema") as event:
+                        event.retry = attempt > 0
+                        event.fail("schema_invalid")
                     if attempt+1 == self.max_attempts:
-                        raise LLMError("模型输出未通过完整性、工具白名单或schema校验；未应用修改") from None
+                        raise LLMError("模型输出未通过完整性、工具白名单或schema校验；未应用修改", category="schema_invalid") from None
                     messages.append({"role":"user","content":"输出未通过校验；仅调用指定工具且参数严格符合schema，不附加正文。"})
         if self._client is not None: return run(self._client)
         with httpx.Client(timeout=self.timeout_seconds,follow_redirects=False) as client:
@@ -308,7 +341,7 @@ class RequestBudget:
 
     def reserve(self, provider, model, tool):
         if self.count>=self.maximum: raise LLMError("本次验收已达到模型请求上限；所有重试计入，未继续联网")
-        self.records.append({"provider":provider,"model":model,"tool":tool,"time_utc":datetime.now(timezone.utc).isoformat(),"status":"started"})
+        self.records.append({"provider":provider,"model":safe_label(model),"tool":tool,"time_utc":datetime.now(timezone.utc).isoformat(),"status":"started"})
         self._save();return self.count-1
 
     def finish(self,index,status,seconds,usage=None):
@@ -324,6 +357,8 @@ def get_llm_client(
     missing = [name for name in _SETTINGS if not env.get(name, "").strip()]
     if missing:
         return RuleClient("模型未完整配置，缺少 " + "、".join(missing))
+    if client is None and env.get("ENERGY_AGENT_ENABLE_LLM") != "1":
+        return RuleClient("真实模型未启用，请显式设置 ENERGY_AGENT_ENABLE_LLM=1")
     return OpenAICompatibleClient.from_environment(env, client=client)
 
 

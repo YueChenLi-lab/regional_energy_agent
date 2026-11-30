@@ -33,12 +33,13 @@ def register_planning_commands(commands):
     chat.add_argument('--output',type=Path,required=True)
     chat.add_argument('--time-limit',type=float,default=60)
     dialog=commands.add_parser('agent-dialog',help='恢复、回答、修改回答、取消或重新选择已有对话基准')
-    dialog.add_argument('--action',choices=['status','answer','edit','cancel','rebase','resume'],required=True)
+    dialog.add_argument('--action',choices=['status','answer','edit','cancel','rebase','resume','history'],required=True)
     dialog.add_argument('--request-id',required=True)
     dialog.add_argument('--output',type=Path,required=True,help='与原agent-chat相同的会话输出目录')
     dialog.add_argument('--text')
     dialog.add_argument('--field')
     dialog.add_argument('--turn-id')
+    dialog.add_argument('--ref',help='history 操作的运行证据引用')
     dialog.add_argument('--edit-id')
     dialog.add_argument('--run',type=Path,help='仅rebase时使用新的已确认result.json')
     dialog.add_argument('--time-limit',type=float,default=60)
@@ -53,6 +54,7 @@ def register_planning_commands(commands):
     check=commands.add_parser('llm-check',help='一次显式连通请求，消耗模型额度')
     check.add_argument('--output',type=Path,default=Path('outputs/model_check'))
     acceptance=commands.add_parser('llm-acceptance',help='真实接口验收，含重试最多10次；需要已确认电热运行')
+    acceptance.add_argument('--real-model',action='store_true',help='显式允许真实模型验收')
     acceptance.add_argument('--run',type=Path,required=True)
     acceptance.add_argument('--output',type=Path,required=True)
     acceptance.add_argument('--time-limit',type=float,default=60)
@@ -97,6 +99,13 @@ def handle_planning_command(args):
         print(diagnostic.summary);print(diagnostic.treatment);return 0
     if args.command=='agent-dialog':
         session=AgentSession(EnergyAgent(out/'runs',SolverOptions(time_limit_seconds=args.time_limit,mip_rel_gap=.002)),configured_client(out),out/'session')
+        if args.action=='history':
+            from .context import evidence_for_run, run_reference
+            if not args.ref:
+                raise ValueError('历史读取需要 --ref')
+            run = session.read_history(args.request_id,args.ref)
+            print(json.dumps({**run_reference(run),'evidence':evidence_for_run(run)},ensure_ascii=False,indent=2))
+            return 0
         if args.action=='status':reply=session.restore(args.request_id)
         elif args.action=='cancel':reply=session.cancel(args.request_id)
         elif args.action=='resume':reply=session.resume(args.request_id)
@@ -112,13 +121,19 @@ def handle_planning_command(args):
         print(reply.text)
         if reply.pending:print(reply.pending.model_dump_json(indent=2))
         return 0
+    if args.command=='llm-acceptance' and not args.real_model:
+        status={'status':'not_verified','reason':'真实模型验收未显式启用','actual_requests':0}
+        print(json.dumps(status,ensure_ascii=False))
+        return 2
     client=configured_client(out)
     if isinstance(client,RuleClient):
         status={'status':'not_verified','reason':'当前运行环境缺少完整模型配置；未发起真实请求','actual_requests':0}
         (out/'acceptance.json').write_text(json.dumps(status,ensure_ascii=False,indent=2),encoding='utf-8')
         print(json.dumps(status,ensure_ascii=False));return 2
     if args.command=='llm-check':
-        result=client.call_tool('connectivity_check',ConnectivityCheck,{'request':'仅返回status=ok，不调用其他工具'})
+        from .tracing import span, trace_root
+        with span('request','connectivity_check',root=trace_root(out)):
+            result=client.call_tool('connectivity_check',ConnectivityCheck,{'request':'仅返回status=ok，不调用其他工具'})
         print(result.model_dump_json(),f'本会话请求次数={client.budget.count}');return 0
     previous=RunResult.model_validate_json(args.run.read_text(encoding='utf-8'))
     agent=EnergyAgent(out/'runs',SolverOptions(time_limit_seconds=args.time_limit,mip_rel_gap=0.002))

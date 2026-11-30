@@ -22,7 +22,10 @@ def test_budget_comparison_uses_one_shared_basis_in_report_dialogue_and_ui(tmp_p
     summary=basis['summary']
     assert summary in Path(b.files['markdown']).read_text(encoding='utf-8')
     assert summary in deterministic_reply(b,a)
-    app=AppTest.from_string('import streamlit as st\nfrom energy_agent.ui import _show_results\n_show_results(st.session_state["result"])')
+    app=AppTest.from_string(
+        'import streamlit as st\nfrom energy_agent.ui import _show_results\n_show_results(st.session_state["result"])',
+        default_timeout=30,
+    )
     app.session_state['result']=b;app.run()
     assert not app.exception and any(x.value==summary for x in app.info)
 

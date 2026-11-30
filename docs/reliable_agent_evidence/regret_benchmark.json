@@ -1,0 +1,818 @@
+[
+  {
+    "wall_seconds": 1.385439099976793,
+    "throughput_cells_per_second": 8.661513884082677,
+    "p95_task_seconds": 0.14418569998815656,
+    "completed_cells": 12,
+    "analysis": "certified",
+    "recommended_ids": [
+      "C"
+    ],
+    "cells": [
+      {
+        "candidate": "A",
+        "scenario": "base",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1845.381528336603,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "base",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1319.9093341493235,
+        "emissions_kg": 922.3906130105552,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "base",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1060.7301966794612,
+        "emissions_kg": 837.867554838453,
+        "verified": true
+      },
+      {
+        "candidate": "A",
+        "scenario": "electric_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 2094.383810073651,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "electric_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1463.8171770489157,
+        "emissions_kg": 922.3906130105552,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "electric_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1253.690411908401,
+        "emissions_kg": 837.867554838453,
+        "verified": true
+      },
+      {
+        "candidate": "A",
+        "scenario": "gas_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1965.4555522668757,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "gas_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1439.983358079596,
+        "emissions_kg": 922.3906130105552,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "gas_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1061.7606852789559,
+        "emissions_kg": 823.6842844781374,
+        "verified": true
+      },
+      {
+        "candidate": "A",
+        "scenario": "pv_down",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1845.381528336603,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "pv_down",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1414.5931822233913,
+        "emissions_kg": 993.2062705926267,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "pv_down",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1168.4272832077643,
+        "emissions_kg": 918.6238806841764,
+        "verified": true
+      }
+    ],
+    "input_sha256": "5aeca1e23750a43973196f5bf0b47af90c5408f2650692b1e8baeae00df5147d",
+    "execution": {
+      "workers": 1,
+      "solver_threads": null,
+      "submitted": 12,
+      "stop_reason": null,
+      "parent_peak_bytes": 132120576,
+      "worker_peak_bytes": []
+    },
+    "sample": 1,
+    "workers": 1,
+    "threads": null,
+    "process_wall_seconds": 8.16555639996659,
+    "equivalent": true
+  },
+  {
+    "wall_seconds": 8.478110700030811,
+    "throughput_cells_per_second": 1.4154096855513327,
+    "p95_task_seconds": 0.17580700002145022,
+    "completed_cells": 12,
+    "analysis": "certified",
+    "recommended_ids": [
+      "C"
+    ],
+    "cells": [
+      {
+        "candidate": "A",
+        "scenario": "base",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1845.381528336603,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "base",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1319.9093341493235,
+        "emissions_kg": 922.3906130105552,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "base",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1060.7301966794612,
+        "emissions_kg": 837.867554838453,
+        "verified": true
+      },
+      {
+        "candidate": "A",
+        "scenario": "electric_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 2094.383810073651,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "electric_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1463.8171770489157,
+        "emissions_kg": 922.3906130105552,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "electric_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1253.690411908401,
+        "emissions_kg": 837.867554838453,
+        "verified": true
+      },
+      {
+        "candidate": "A",
+        "scenario": "gas_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1965.4555522668757,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "gas_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1439.983358079596,
+        "emissions_kg": 922.3906130105552,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "gas_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1061.7606852789559,
+        "emissions_kg": 823.6842844781374,
+        "verified": true
+      },
+      {
+        "candidate": "A",
+        "scenario": "pv_down",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1845.381528336603,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "pv_down",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1414.5931822233913,
+        "emissions_kg": 993.2062705926267,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "pv_down",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1168.4272832077643,
+        "emissions_kg": 918.6238806841764,
+        "verified": true
+      }
+    ],
+    "input_sha256": "5aeca1e23750a43973196f5bf0b47af90c5408f2650692b1e8baeae00df5147d",
+    "execution": {
+      "workers": 2,
+      "solver_threads": 1,
+      "submitted": 12,
+      "stop_reason": null,
+      "parent_peak_bytes": 130285568,
+      "worker_peak_bytes": [
+        130097152,
+        130371584
+      ]
+    },
+    "sample": 1,
+    "workers": 2,
+    "threads": 1,
+    "process_wall_seconds": 15.458024699997623,
+    "equivalent": true
+  },
+  {
+    "wall_seconds": 9.269360299978871,
+    "throughput_cells_per_second": 1.294587718208273,
+    "p95_task_seconds": 0.14456210000207648,
+    "completed_cells": 12,
+    "analysis": "certified",
+    "recommended_ids": [
+      "C"
+    ],
+    "cells": [
+      {
+        "candidate": "A",
+        "scenario": "base",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1845.381528336603,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "base",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1319.9093341493235,
+        "emissions_kg": 922.3906130105552,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "base",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1060.7301966794612,
+        "emissions_kg": 837.867554838453,
+        "verified": true
+      },
+      {
+        "candidate": "A",
+        "scenario": "electric_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 2094.383810073651,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "electric_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1463.8171770489157,
+        "emissions_kg": 922.3906130105552,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "electric_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1253.690411908401,
+        "emissions_kg": 837.867554838453,
+        "verified": true
+      },
+      {
+        "candidate": "A",
+        "scenario": "gas_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1965.4555522668757,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "gas_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1439.983358079596,
+        "emissions_kg": 922.3906130105552,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "gas_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1061.7606852789559,
+        "emissions_kg": 823.6842844781374,
+        "verified": true
+      },
+      {
+        "candidate": "A",
+        "scenario": "pv_down",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1845.381528336603,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "pv_down",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1414.5931822233913,
+        "emissions_kg": 993.2062705926267,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "pv_down",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1168.4272832077643,
+        "emissions_kg": 918.6238806841764,
+        "verified": true
+      }
+    ],
+    "input_sha256": "5aeca1e23750a43973196f5bf0b47af90c5408f2650692b1e8baeae00df5147d",
+    "execution": {
+      "workers": 2,
+      "solver_threads": 2,
+      "submitted": 12,
+      "stop_reason": null,
+      "parent_peak_bytes": 130596864,
+      "worker_peak_bytes": [
+        130895872,
+        130805760
+      ]
+    },
+    "sample": 1,
+    "workers": 2,
+    "threads": 2,
+    "process_wall_seconds": 17.512316999956965,
+    "equivalent": true
+  },
+  {
+    "wall_seconds": 1.932574700040277,
+    "throughput_cells_per_second": 6.209333072480927,
+    "p95_task_seconds": 0.2605205000145361,
+    "completed_cells": 12,
+    "analysis": "certified",
+    "recommended_ids": [
+      "C"
+    ],
+    "cells": [
+      {
+        "candidate": "A",
+        "scenario": "base",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1845.381528336603,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "base",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1319.9093341493235,
+        "emissions_kg": 922.3906130105552,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "base",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1060.7301966794612,
+        "emissions_kg": 837.867554838453,
+        "verified": true
+      },
+      {
+        "candidate": "A",
+        "scenario": "electric_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 2094.383810073651,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "electric_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1463.8171770489157,
+        "emissions_kg": 922.3906130105552,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "electric_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1253.690411908401,
+        "emissions_kg": 837.867554838453,
+        "verified": true
+      },
+      {
+        "candidate": "A",
+        "scenario": "gas_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1965.4555522668757,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "gas_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1439.983358079596,
+        "emissions_kg": 922.3906130105552,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "gas_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1061.7606852789559,
+        "emissions_kg": 823.6842844781374,
+        "verified": true
+      },
+      {
+        "candidate": "A",
+        "scenario": "pv_down",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1845.381528336603,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "pv_down",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1414.5931822233913,
+        "emissions_kg": 993.2062705926267,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "pv_down",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1168.4272832077643,
+        "emissions_kg": 918.6238806841764,
+        "verified": true
+      }
+    ],
+    "input_sha256": "5aeca1e23750a43973196f5bf0b47af90c5408f2650692b1e8baeae00df5147d",
+    "execution": {
+      "workers": 1,
+      "solver_threads": null,
+      "submitted": 12,
+      "stop_reason": null,
+      "parent_peak_bytes": 131620864,
+      "worker_peak_bytes": []
+    },
+    "sample": 2,
+    "workers": 1,
+    "threads": null,
+    "process_wall_seconds": 18.00363049999578,
+    "equivalent": true
+  },
+  {
+    "wall_seconds": 11.091921899991576,
+    "throughput_cells_per_second": 1.0818684181331202,
+    "p95_task_seconds": 2.803304700006265,
+    "completed_cells": 12,
+    "analysis": "certified",
+    "recommended_ids": [
+      "C"
+    ],
+    "cells": [
+      {
+        "candidate": "A",
+        "scenario": "base",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1845.381528336603,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "base",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1319.9093341493235,
+        "emissions_kg": 922.3906130105552,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "base",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1060.7301966794612,
+        "emissions_kg": 837.867554838453,
+        "verified": true
+      },
+      {
+        "candidate": "A",
+        "scenario": "electric_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 2094.383810073651,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "electric_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1463.8171770489157,
+        "emissions_kg": 922.3906130105552,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "electric_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1253.690411908401,
+        "emissions_kg": 837.867554838453,
+        "verified": true
+      },
+      {
+        "candidate": "A",
+        "scenario": "gas_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1965.4555522668757,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "gas_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1439.983358079596,
+        "emissions_kg": 922.3906130105552,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "gas_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1061.7606852789559,
+        "emissions_kg": 823.6842844781374,
+        "verified": true
+      },
+      {
+        "candidate": "A",
+        "scenario": "pv_down",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1845.381528336603,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "pv_down",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1414.5931822233913,
+        "emissions_kg": 993.2062705926267,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "pv_down",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1168.4272832077643,
+        "emissions_kg": 918.6238806841764,
+        "verified": true
+      }
+    ],
+    "input_sha256": "5aeca1e23750a43973196f5bf0b47af90c5408f2650692b1e8baeae00df5147d",
+    "execution": {
+      "workers": 2,
+      "solver_threads": 1,
+      "submitted": 12,
+      "stop_reason": null,
+      "parent_peak_bytes": 130674688,
+      "worker_peak_bytes": [
+        130338816,
+        130478080
+      ]
+    },
+    "sample": 2,
+    "workers": 2,
+    "threads": 1,
+    "process_wall_seconds": 19.780956299975514,
+    "equivalent": true
+  },
+  {
+    "wall_seconds": 10.38605380000081,
+    "throughput_cells_per_second": 1.1553955170152368,
+    "p95_task_seconds": 0.12955770001281053,
+    "completed_cells": 12,
+    "analysis": "certified",
+    "recommended_ids": [
+      "C"
+    ],
+    "cells": [
+      {
+        "candidate": "A",
+        "scenario": "base",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1845.381528336603,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "base",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1319.9093341493235,
+        "emissions_kg": 922.3906130105552,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "base",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1060.7301966794612,
+        "emissions_kg": 837.867554838453,
+        "verified": true
+      },
+      {
+        "candidate": "A",
+        "scenario": "electric_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 2094.383810073651,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "electric_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1463.8171770489157,
+        "emissions_kg": 922.3906130105552,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "electric_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1253.690411908401,
+        "emissions_kg": 837.867554838453,
+        "verified": true
+      },
+      {
+        "candidate": "A",
+        "scenario": "gas_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1965.4555522668757,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "gas_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1439.983358079596,
+        "emissions_kg": 922.3906130105552,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "gas_up",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1061.7606852789559,
+        "emissions_kg": 823.6842844781374,
+        "verified": true
+      },
+      {
+        "candidate": "A",
+        "scenario": "pv_down",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1845.381528336603,
+        "emissions_kg": 1316.2315739755204,
+        "verified": true
+      },
+      {
+        "candidate": "B",
+        "scenario": "pv_down",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1414.5931822233913,
+        "emissions_kg": 993.2062705926267,
+        "verified": true
+      },
+      {
+        "candidate": "C",
+        "scenario": "pv_down",
+        "status": "feasible",
+        "solver_status": "optimal",
+        "cost_yuan": 1168.4272832077643,
+        "emissions_kg": 918.6238806841764,
+        "verified": true
+      }
+    ],
+    "input_sha256": "5aeca1e23750a43973196f5bf0b47af90c5408f2650692b1e8baeae00df5147d",
+    "execution": {
+      "workers": 2,
+      "solver_threads": 2,
+      "submitted": 12,
+      "stop_reason": null,
+      "parent_peak_bytes": 130691072,
+      "worker_peak_bytes": [
+        130637824,
+        129810432
+      ]
+    },
+    "sample": 2,
+    "workers": 2,
+    "threads": 2,
+    "process_wall_seconds": 21.16982549999375,
+    "equivalent": true
+  }
+]

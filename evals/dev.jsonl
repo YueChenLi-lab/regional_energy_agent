@@ -1,0 +1,6 @@
+{"case_id": "dev-currency", "split": "dev", "kind": "contract", "input": {"text": "预算增加50万元"}, "expected": {"ready": true, "field": "constraints.budget_yuan", "value": 10500000, "unit": "元"}, "abs_tolerance": 1e-06, "tags": ["参数"]}
+{"case_id": "dev-percentage", "split": "dev", "kind": "contract", "input": {"text": "预算减少30%"}, "expected": {"ready": true, "field": "constraints.budget_yuan", "value": 7000000, "unit": "元"}, "abs_tolerance": 1e-06, "tags": ["参数"]}
+{"case_id": "dev-power", "split": "dev", "kind": "contract", "input": {"text": "购电上限改为222kW"}, "expected": {"ready": true, "field": "constraints.grid_limit_kw", "value": 222, "unit": "kW"}, "abs_tolerance": 1e-06, "tags": ["参数"]}
+{"case_id": "dev-emissions", "split": "dev", "kind": "contract", "input": {"text": "排放上限改为4吨"}, "expected": {"ready": true, "field": "constraints.emission_limit_kg", "value": 4000, "unit": "kgCO2e"}, "abs_tolerance": 1e-06, "tags": ["参数"]}
+{"case_id": "dev-ambiguous", "split": "dev", "kind": "contract", "input": {"text": "预算提高一点"}, "expected": {"ready": false, "needs_input": true}, "abs_tolerance": 1e-06, "tags": ["澄清"]}
+{"case_id": "dev-wrong-unit", "split": "dev", "kind": "contract", "input": {"text": "购电上限改为250kWh"}, "expected": {"ready": false, "needs_input": true}, "abs_tolerance": 1e-06, "tags": ["澄清"]}
